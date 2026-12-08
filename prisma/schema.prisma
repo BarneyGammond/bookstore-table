@@ -15,16 +15,33 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-model Post {
+model Table {
   id        String   @id @default(cuid())
   name      String
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+  books     Book[]
 
-  createdBy   User   @relation(fields: [createdById], references: [id])
-  createdById String
+  @@map("table")
+}
 
-  @@index([name])
+model Book {
+  id       String @id @default(cuid())
+  tableId  String
+  table    Table  @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  workId   String
+  position Int
+
+  // Snapshot of Open Library details captured at add time.
+  title    String
+  author   String
+  coverUrl String?
+
+  createdAt DateTime @default(now())
+
+  @@unique([tableId, workId])
+  @@index([tableId, position])
+  @@map("book")
 }
 
 model User {
@@ -37,7 +54,6 @@ model User {
   updatedAt     DateTime  @default(now()) @updatedAt
   sessions      Session[]
   accounts      Account[]
-  posts         Post[]
 
   @@unique([email])
   @@map("user")
