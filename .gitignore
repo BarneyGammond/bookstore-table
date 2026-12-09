@@ -36,6 +36,9 @@ yarn-error.log*
 .env
 .env*.local
 
+# local-only notes and planning docs
+*.local.md
+
 # vercel
 .vercel
 
