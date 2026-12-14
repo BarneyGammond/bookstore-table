@@ -2,6 +2,7 @@
 
 import { AddBookForm } from "~/app/_components/add-book-form";
 import { api } from "~/trpc/react";
+import { formatDate } from "~/utils/dates";
 
 export function BookTable({ tableId }: { tableId: string }) {
   const utils = api.useUtils();
@@ -58,7 +59,7 @@ export function BookTable({ tableId }: { tableId: string }) {
                 <td className="py-2 pr-2 font-medium">{book.title}</td>
                 <td className="py-2 pr-2">{book.author}</td>
                 <td className="py-2 pr-2 text-gray-500">
-                  {book.createdAt.toLocaleDateString()}
+                  {formatDate(book.createdAt)}
                 </td>
                 <td className="py-2 text-right">
                   <button

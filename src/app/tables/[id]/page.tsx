@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 
 import { BookTable } from "~/app/_components/book-table";
 import { api, HydrateClient } from "~/trpc/server";
+import { formatDate } from "~/utils/dates";
 
 export default async function TablePage({
   params,
@@ -26,9 +27,7 @@ export default async function TablePage({
         <div className="flex flex-col gap-2">
           <Link href="/">← All tables</Link>
           <h1 className="text-3xl font-bold">{table.name}</h1>
-          <p className="text-sm">
-            Created {table.createdAt.toLocaleDateString()}
-          </p>
+          <p className="text-sm">Created {formatDate(table.createdAt)}</p>
         </div>
         <BookTable tableId={id} />
       </main>
