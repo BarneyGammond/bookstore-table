@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { api } from "~/trpc/react";
+import { formatDate } from "~/utils/dates";
 
 export function TablesView() {
   const utils = api.useUtils();
@@ -94,7 +95,10 @@ export function TablesView() {
                 </form>
               ) : (
                 <>
-                  <Link href={`/tables/${table.id}`} className="flex-1 font-medium hover:underline">
+                  <Link
+                    href={`/tables/${table.id}`}
+                    className="flex-1 font-medium hover:underline"
+                  >
                     {table.name}
                   </Link>
                   <span className="text-sm text-gray-500">
@@ -102,7 +106,7 @@ export function TablesView() {
                     {table._count.books === 1 ? "book" : "books"}
                   </span>
                   <span className="text-sm text-gray-500">
-                    {table.createdAt.toLocaleDateString()}
+                    {formatDate(table.createdAt)}
                   </span>
                   <button
                     type="button"

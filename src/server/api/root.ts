@@ -1,3 +1,4 @@
+import { bookRouter } from "~/server/api/routers/book";
 import { tableRouter } from "~/server/api/routers/table";
 import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
 
@@ -8,6 +9,7 @@ import { createCallerFactory, createTRPCRouter } from "~/server/api/trpc";
  */
 export const appRouter = createTRPCRouter({
   table: tableRouter,
+  book: bookRouter,
 });
 
 // export type definition of API
