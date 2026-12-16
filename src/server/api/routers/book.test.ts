@@ -113,6 +113,9 @@ describe("book input validation", () => {
     await expect(caller.searchOpenLibrary({ q: "" })).rejects.toMatchObject({
       code: "BAD_REQUEST",
     });
+    await expect(caller.searchOpenLibrary({ q: "   " })).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+    });
     await expect(
       caller.searchOpenLibrary({ q: "x".repeat(301) }),
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });

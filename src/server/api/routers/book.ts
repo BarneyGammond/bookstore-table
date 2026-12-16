@@ -27,7 +27,7 @@ export type BookCandidate = z.infer<typeof candidateSchema>;
 
 export const bookRouter = createTRPCRouter({
   searchOpenLibrary: publicProcedure
-    .input(z.object({ q: z.string().min(1).max(300).trim() }))
+    .input(z.object({ q: z.string().trim().min(1).max(300) }))
     .query(async ({ input }) => {
       const url = new URL("https://openlibrary.org/search.json");
       url.searchParams.set("q", input.q);

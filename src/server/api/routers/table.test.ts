@@ -72,7 +72,7 @@ describe("table.create", () => {
     expect(result).toBe(created);
   });
 
-  it.each([[""], ["x".repeat(201)]])(
+  it.each([[""], ["   "], ["x".repeat(201)], [" ".repeat(200)]])(
     "rejects invalid name %j with BAD_REQUEST",
     async (name) => {
       const create = vi.fn();
