@@ -58,7 +58,9 @@ describe("book.addBook", () => {
       .mockResolvedValue(upserted);
     const caller = createCaller(
       ctx({
-        table: { findUnique: vi.fn().mockResolvedValue({ id: "t1" }) },
+        table: {
+          findUnique: vi.fn().mockResolvedValue({ id: "t1", size: 12 }),
+        },
         book: {
           findMany: vi.fn().mockResolvedValue([
             { col: 0, row: 0 },
@@ -92,16 +94,41 @@ describe("book.addBook", () => {
     });
     expect(result).toBe(upserted);
   });
+
+  it("throws CONFLICT when the table is full", async () => {
+    // Every cell of a 2×2 table occupied.
+    const books = [
+      { col: 0, row: 0 },
+      { col: 1, row: 0 },
+      { col: 0, row: 1 },
+      { col: 1, row: 1 },
+    ];
+    const upsert = vi.fn();
+    const caller = createCaller(
+      ctx({
+        table: { findUnique: vi.fn().mockResolvedValue({ id: "t1", size: 2 }) },
+        book: { findMany: vi.fn().mockResolvedValue(books), upsert },
+      }),
+    );
+
+    await expect(caller.addBook(validCandidate)).rejects.toMatchObject({
+      code: "CONFLICT",
+      message: "Table is full",
+    });
+    expect(upsert).not.toHaveBeenCalled();
+  });
 });
 
 describe("book.moveBook", () => {
   const makeTx = ({
     mover,
     occupant,
+    tableSize = 12,
     update = vi.fn(),
   }: {
     mover: unknown;
     occupant: unknown;
+    tableSize?: number;
     update?: ReturnType<typeof vi.fn>;
   }) => {
     const tx = {
@@ -109,6 +136,9 @@ describe("book.moveBook", () => {
         findUnique: vi.fn().mockResolvedValue(mover),
         findFirst: vi.fn().mockResolvedValue(occupant),
         update,
+      },
+      table: {
+        findUnique: vi.fn().mockResolvedValue({ size: tableSize }),
       },
     };
     const $transaction = vi.fn(async (fn: (tx: unknown) => Promise<unknown>) =>
@@ -173,7 +203,7 @@ describe("book.moveBook", () => {
     expect(update).toHaveBeenCalledTimes(3);
     expect(update).toHaveBeenNthCalledWith(1, {
       where: { id: "b1" },
-      data: { col: 0, row: 1001 },
+      data: { col: 0, row: 12 },
     });
     expect(update).toHaveBeenNthCalledWith(2, {
       where: { id: "b2" },
@@ -185,17 +215,36 @@ describe("book.moveBook", () => {
     });
   });
 
+  it("rejects cells outside the table's size", async () => {
+    const update = vi.fn();
+    const { $transaction } = makeTx({
+      mover: { id: "b1", tableId: "t1", col: 0, row: 0 },
+      occupant: null,
+      tableSize: 4,
+      update,
+    });
+    const caller = createCaller(ctx({ $transaction }));
+
+    await expect(
+      caller.moveBook({ id: "b1", col: 4, row: 0 }),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    await expect(
+      caller.moveBook({ id: "b1", col: 0, row: 4 }),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+    expect(update).not.toHaveBeenCalled();
+  });
+
   it("rejects out-of-bounds cells", async () => {
     const caller = createCaller(ctx({ $transaction: vi.fn() }));
 
     await expect(
-      caller.moveBook({ id: "b1", col: 12, row: 0 }),
+      caller.moveBook({ id: "b1", col: 24, row: 0 }),
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
     await expect(
       caller.moveBook({ id: "b1", col: -1, row: 0 }),
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
     await expect(
-      caller.moveBook({ id: "b1", col: 0, row: 1001 }),
+      caller.moveBook({ id: "b1", col: 0, row: 24 }),
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
     await expect(
       caller.moveBook({ id: "b1", col: 0, row: 1.5 }),

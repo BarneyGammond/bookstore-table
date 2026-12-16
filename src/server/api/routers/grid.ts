@@ -1,5 +1,7 @@
-export const GRID_COLS = 12;
-export const MAX_ROW = 1000;
+export const MIN_SIZE = 2;
+export const MAX_SIZE = 24;
+
+export type Bounds = { cols: number; rows: number };
 
 export type Cell = { col: number; row: number };
 
@@ -19,12 +21,15 @@ export type MovePlan = {
 export const cellKey = ({ col, row }: Cell): string => `${col},${row}`;
 
 /**
- * First unoccupied cell, scanning row-major from (0, 0). Assumes the board
- * never fills up (MAX_ROW ceiling is enforced at the input boundary).
+ * First unoccupied cell, scanning row-major from (0, 0) within the given
+ * bounds. Throws when the board is full.
  */
-export function firstFreeCell(occupied: ReadonlySet<string>): Cell {
-  for (let row = 0; row <= MAX_ROW; row++) {
-    for (let col = 0; col < GRID_COLS; col++) {
+export function firstFreeCell(
+  occupied: ReadonlySet<string>,
+  { cols, rows }: Bounds,
+): Cell {
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
       const key = cellKey({ col, row });
       if (!occupied.has(key)) return { col, row };
     }

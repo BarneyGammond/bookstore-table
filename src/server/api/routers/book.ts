@@ -2,7 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import { createTRPCRouter, publicProcedure } from "~/server/api/trpc";
-import { GRID_COLS, MAX_ROW, cellKey, firstFreeCell } from "./grid";
+import { MAX_SIZE, cellKey, firstFreeCell } from "./grid";
 
 const openLibrarySearchSchema = z.object({
   docs: z.array(
@@ -76,7 +76,7 @@ export const bookRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       const table = await ctx.db.table.findUnique({
         where: { id: input.tableId },
-        select: { id: true },
+        select: { id: true, size: true },
       });
       if (!table) {
         throw new TRPCError({ code: "NOT_FOUND", message: "Table not found" });
@@ -90,7 +90,12 @@ export const bookRouter = createTRPCRouter({
           })
         ).map(cellKey),
       );
-      const cell = firstFreeCell(occupied);
+      let cell;
+      try {
+        cell = firstFreeCell(occupied, { cols: table.size, rows: table.size });
+      } catch {
+        throw new TRPCError({ code: "CONFLICT", message: "Table is full" });
+      }
 
       // Upsert on the (tableId, workId) unique constraint: re-adding a book
       // refreshes its snapshot and keeps its current cell; a new book takes
@@ -133,8 +138,10 @@ export const bookRouter = createTRPCRouter({
     .input(
       z.object({
         id: z.string().min(1),
-        col: z.number().int().min(0).max(GRID_COLS - 1),
-        row: z.number().int().min(0).max(MAX_ROW),
+        // Loose sanity bounds only; the authoritative check against the
+        // table's size happens inside the transaction.
+        col: z.number().int().min(0).max(MAX_SIZE - 1),
+        row: z.number().int().min(0).max(MAX_SIZE - 1),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -145,6 +152,20 @@ export const bookRouter = createTRPCRouter({
         });
         if (!mover) {
           throw new TRPCError({ code: "NOT_FOUND", message: "Book not found" });
+        }
+
+        const table = await tx.table.findUnique({
+          where: { id: mover.tableId },
+          select: { size: true },
+        });
+        if (!table) {
+          throw new TRPCError({ code: "NOT_FOUND", message: "Table not found" });
+        }
+        if (input.col >= table.size || input.row >= table.size) {
+          throw new TRPCError({
+            code: "BAD_REQUEST",
+            message: "That cell is outside the table's bounds.",
+          });
         }
 
         const occupant = await tx.book.findFirst({
@@ -163,10 +184,11 @@ export const bookRouter = createTRPCRouter({
         }
 
         // Swap. (tableId, col, row) is unique and enforced immediately, so the
-        // mover steps out to a scratch cell first. The scratch row is above
-        // MAX_ROW, so only concurrent swaps can collide there — one loses and
-        // the client retries, matching the last-write-wins stance.
-        const scratch = { col: 0, row: MAX_ROW + 1 };
+        // mover steps out to a scratch cell first. Row `size` sits just below
+        // a square of rows 0..size-1, so only concurrent swaps on the same
+        // table can collide there — one loses and the client retries,
+        // matching the last-write-wins stance.
+        const scratch = { col: 0, row: table.size };
         await tx.book.update({ where: { id: mover.id }, data: scratch });
         await tx.book.update({
           where: { id: occupant.id },

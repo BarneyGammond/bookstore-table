@@ -60,6 +60,75 @@ describe("table.delete", () => {
   });
 });
 
+describe("table.setSize", () => {
+  const makeDb = ({
+    table = { id: "t1" },
+    books = [] as Array<{ col: number; row: number }>,
+  }: {
+    table?: unknown;
+    books?: Array<{ col: number; row: number }>;
+  } = {}) => {
+    const update = vi.fn().mockResolvedValue({ id: "t1", size: 8 });
+    const db = {
+      table: {
+        findUnique: vi.fn().mockResolvedValue(table),
+        update,
+      },
+      book: { findMany: vi.fn().mockResolvedValue(books) },
+    } as unknown as PrismaClient;
+    return { db, update };
+  };
+
+  it("updates the size when it exists", async () => {
+    const { db, update } = makeDb();
+    const caller = createCaller(makeCtx(db));
+
+    const result = await caller.setSize({ id: "t1", size: 8 });
+    expect(update).toHaveBeenCalledWith({
+      where: { id: "t1" },
+      data: { size: 8 },
+    });
+    expect(result).toEqual({ id: "t1", size: 8 });
+  });
+
+  it("blocks the shrink when a book is outside the new bounds", async () => {
+    const { db, update } = makeDb({
+      books: [{ col: 0, row: 0 }, { col: 5, row: 4 }],
+    });
+    const caller = createCaller(makeCtx(db));
+
+    await expect(caller.setSize({ id: "t1", size: 4 })).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+    });
+    expect(update).not.toHaveBeenCalled();
+  });
+
+  it("rejects out-of-range sizes with BAD_REQUEST", async () => {
+    const { db } = makeDb();
+    const caller = createCaller(makeCtx(db));
+
+    await expect(caller.setSize({ id: "t1", size: 1 })).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+    });
+    await expect(caller.setSize({ id: "t1", size: 25 })).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+    });
+    await expect(caller.setSize({ id: "t1", size: 4.5 })).rejects.toMatchObject({
+      code: "BAD_REQUEST",
+    });
+  });
+
+  it("throws NOT_FOUND when the table does not exist", async () => {
+    const { db, update } = makeDb({ table: null });
+    const caller = createCaller(makeCtx(db));
+
+    await expect(
+      caller.setSize({ id: "missing", size: 8 }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    expect(update).not.toHaveBeenCalled();
+  });
+});
+
 describe("table.create", () => {
   it("trims the name before inserting", async () => {
     const created = { id: "t1", name: "Sci-fi" };

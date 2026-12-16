@@ -10,9 +10,11 @@ import {
 const toSet = (books: Array<{ col: number; row: number }>) =>
   new Set(books.map(cellKey));
 
+const bounds = { cols: 12, rows: 12 };
+
 describe("firstFreeCell", () => {
   it("returns (0, 0) on an empty board", () => {
-    expect(firstFreeCell(new Set())).toEqual({ col: 0, row: 0 });
+    expect(firstFreeCell(new Set(), bounds)).toEqual({ col: 0, row: 0 });
   });
 
   it("scans row-major, wrapping to the next row", () => {
@@ -20,7 +22,7 @@ describe("firstFreeCell", () => {
       { col: 0, row: 0 },
       { col: 1, row: 0 },
     ]);
-    expect(firstFreeCell(occupied)).toEqual({ col: 2, row: 0 });
+    expect(firstFreeCell(occupied, bounds)).toEqual({ col: 2, row: 0 });
   });
 
   it("skips gaps mid-row and mid-board", () => {
@@ -29,7 +31,31 @@ describe("firstFreeCell", () => {
       { col: 2, row: 0 },
       { col: 1, row: 1 },
     ]);
-    expect(firstFreeCell(occupied)).toEqual({ col: 1, row: 0 });
+    expect(firstFreeCell(occupied, bounds)).toEqual({ col: 1, row: 0 });
+  });
+
+  it("stays within the given bounds", () => {
+    const occupied = toSet([
+      { col: 0, row: 0 },
+      { col: 1, row: 0 },
+      { col: 0, row: 1 },
+    ]);
+    expect(firstFreeCell(occupied, { cols: 2, rows: 2 })).toEqual({
+      col: 1,
+      row: 1,
+    });
+  });
+
+  it("throws when the board is full", () => {
+    const occupied = toSet([
+      { col: 0, row: 0 },
+      { col: 1, row: 0 },
+      { col: 0, row: 1 },
+      { col: 1, row: 1 },
+    ]);
+    expect(() => firstFreeCell(occupied, { cols: 2, rows: 2 })).toThrow(
+      "Board is full",
+    );
   });
 });
 

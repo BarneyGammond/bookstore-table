@@ -7,62 +7,27 @@ import {
   DragOverlay,
   KeyboardSensor,
   PointerSensor,
-  closestCenter,
-  pointerWithin,
-  rectIntersection,
-  useDraggable,
-  useDroppable,
   useSensor,
   useSensors,
-  type CollisionDetection,
   type DragEndEvent,
   type DragStartEvent,
   type DropAnimationFunction,
 } from "@dnd-kit/core";
 
 import { AddBookForm } from "~/app/_components/add-book-form";
-import { api, type RouterOutputs } from "~/trpc/react";
-import { GRID_COLS, cellKey, computeMove } from "~/server/api/routers/grid";
-
-type Book = RouterOutputs["table"]["get"]["books"][number];
-
-// Fixed-size cells on a fixed-width logical grid: coordinates stay stable
-// across breakpoints; small screens scroll the board instead of reflowing.
-const CELL_W = 96;
-const COVER_H = 136;
-const CELL_H = 184;
-const SPARE_ROWS = 2;
-const DROP_DURATION_MS = 200;
-// Cell border (1px) + padding (4px): the inset where the in-grid tile sits.
-const CELL_INNER_INSET = 5;
-
-const CELL_ID_PREFIX = "cell-";
-const cellDroppableId = (col: number, row: number) =>
-  `${CELL_ID_PREFIX}${col}-${row}`;
-const parseCellDroppableId = (id: string) => {
-  const match = new RegExp(`^${CELL_ID_PREFIX}(\\d+)-(\\d+)$`).exec(id);
-  return match ? { col: Number(match[1]), row: Number(match[2]) } : null;
-};
-
-// Cells are the only drop targets: whole-cell drops, never tile-vs-tile.
-// Pointer hits win; keyboard and edge cases fall back to intersecting, then
-// closest, cell.
-const cellCollisionDetection: CollisionDetection = (args) => {
-  const cellContainers = args.droppableContainers.filter((container) =>
-    String(container.id).startsWith(CELL_ID_PREFIX),
-  );
-  const pointerHits = pointerWithin(args).filter((collision) =>
-    String(collision.id).startsWith(CELL_ID_PREFIX),
-  );
-  if (pointerHits.length > 0) return pointerHits;
-
-  const intersections = rectIntersection({
-    ...args,
-    droppableContainers: cellContainers,
-  });
-  if (intersections.length > 0) return intersections;
-  return closestCenter({ ...args, droppableContainers: cellContainers });
-};
+import {
+  CELL_H,
+  CELL_INNER_INSET,
+  CELL_W,
+  DROP_DURATION_MS,
+  cellCollisionDetection,
+  cellDroppableId,
+  parseCellDroppableId,
+} from "~/app/_components/grid/board";
+import { BoardCell } from "~/app/_components/grid/board-cell";
+import { TileFace } from "~/app/_components/grid/tile-face";
+import { api } from "~/trpc/react";
+import { cellKey, computeMove } from "~/server/api/routers/grid";
 
 export function BookGrid({ tableId }: { tableId: string }) {
   const utils = api.useUtils();
@@ -227,16 +192,15 @@ export function BookGrid({ tableId }: { tableId: string }) {
 
   const addedWorkIds = new Set(table.books.map((book) => book.workId));
 
-  const maxRow = table.books.reduce((max, book) => Math.max(max, book.row), -1);
-  const rows = maxRow + 1 + SPARE_ROWS;
+  const size = table.size;
 
   const bookByCell = new Map(
     table.books.map((book) => [cellKey(book), book] as const),
   );
 
   const cells: Array<{ col: number; row: number }> = [];
-  for (let row = 0; row < rows; row++) {
-    for (let col = 0; col < GRID_COLS; col++) {
+  for (let row = 0; row < size; row++) {
+    for (let col = 0; col < size; col++) {
       cells.push({ col, row });
     }
   }
@@ -251,169 +215,54 @@ export function BookGrid({ tableId }: { tableId: string }) {
         <p className="text-sm text-gray-500">
           No books yet. Search above to add the first one.
         </p>
-      ) : (
-        <DndContext
-          sensors={sensors}
-          collisionDetection={cellCollisionDetection}
-          onDragStart={onDragStart}
-          onDragEnd={onDragEnd}
-          onDragCancel={onDragCancel}
-        >
-          <div className="overflow-x-auto pb-2">
-            <div
-              className="grid"
-              style={{
-                width: GRID_COLS * CELL_W,
-                gridTemplateColumns: `repeat(${GRID_COLS}, ${CELL_W}px)`,
-                gridAutoRows: `${CELL_H}px`,
-              }}
-            >
-              {cells.map(({ col, row }) => {
-                const book = bookByCell.get(cellKey({ col, row }));
-                return (
-                  <BoardCell
-                    key={cellKey({ col, row })}
-                    col={col}
-                    row={row}
-                    book={book}
-                    isDragSource={book ? book.id === activeDragId : false}
-                    removeDisabled={removeBook.isPending}
-                    onRemove={
-                      book
-                        ? () => removeBook.mutate({ id: book.id })
-                        : undefined
-                    }
-                  />
-                );
-              })}
-            </div>
+      ) : null}
+
+      <DndContext
+        sensors={sensors}
+        collisionDetection={cellCollisionDetection}
+        onDragStart={onDragStart}
+        onDragEnd={onDragEnd}
+        onDragCancel={onDragCancel}
+      >
+        <div className="overflow-x-auto pb-2">
+          <div
+            className="grid"
+            style={{
+              width: size * CELL_W,
+              gridTemplateColumns: `repeat(${size}, ${CELL_W}px)`,
+              gridAutoRows: `${CELL_H}px`,
+            }}
+          >
+            {cells.map(({ col, row }) => {
+              const book = bookByCell.get(cellKey({ col, row }));
+              return (
+                <BoardCell
+                  key={cellKey({ col, row })}
+                  col={col}
+                  row={row}
+                  book={book}
+                  isDragSource={book ? book.id === activeDragId : false}
+                  removeDisabled={removeBook.isPending}
+                  onRemove={
+                    book
+                      ? () => removeBook.mutate({ id: book.id })
+                      : undefined
+                  }
+                />
+              );
+            })}
           </div>
-          {/* Floating drag preview; the custom dropAnimation flies it onto
-              the destination cell, then commits the optimistic move. */}
-          <DragOverlay dropAnimation={dropAnimation}>
-            {activeBook ? (
-              <div className="flex h-full w-full flex-col gap-1 rounded-md bg-white shadow-lg ring-1 ring-black/5">
-                <TileFace book={activeBook} />
-              </div>
-            ) : null}
-          </DragOverlay>
-        </DndContext>
-      )}
-    </section>
-  );
-}
-
-function BoardCell({
-  col,
-  row,
-  book,
-  isDragSource,
-  onRemove,
-  removeDisabled,
-}: {
-  col: number;
-  row: number;
-  book?: Book;
-  isDragSource: boolean;
-  onRemove?: () => void;
-  removeDisabled: boolean;
-}) {
-  const { setNodeRef, isOver } = useDroppable({
-    id: cellDroppableId(col, row),
-  });
-
-  return (
-    <div
-      ref={setNodeRef}
-      data-cell={cellDroppableId(col, row)}
-      style={{ gridColumn: col + 1, gridRow: row + 1 }}
-      className={`rounded-lg border border-dashed p-1 ${
-        isOver ? "border-blue-400 bg-blue-50" : "border-gray-200"
-      }`}
-    >
-      {book ? (
-        <BookTile
-          book={book}
-          isDragSource={isDragSource}
-          onRemove={onRemove}
-          removeDisabled={removeDisabled}
-        />
-      ) : null}
-    </div>
-  );
-}
-
-// Cover and text, shared by the in-grid tile and the drag overlay copy.
-function TileFace({ book }: { book: Book }) {
-  return (
-    <>
-      {book.coverUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={book.coverUrl}
-          alt={`Cover of ${book.title}`}
-          loading="lazy"
-          draggable={false}
-          style={{ height: COVER_H }}
-          className="w-full rounded bg-gray-100 object-contain"
-        />
-      ) : (
-        <div
-          style={{ height: COVER_H }}
-          className="flex w-full items-center justify-center rounded bg-gray-100 text-xs text-gray-400"
-        >
-          No cover
         </div>
-      )}
-      <div className="flex flex-col">
-        <span className="truncate text-xs leading-tight font-medium">
-          {book.title}
-        </span>
-        <span className="truncate text-[10px] leading-tight text-gray-500">
-          {book.author}
-        </span>
-      </div>
-    </>
-  );
-}
-
-function BookTile({
-  book,
-  isDragSource,
-  onRemove,
-  removeDisabled,
-}: {
-  book: Book;
-  isDragSource: boolean;
-  onRemove?: () => void;
-  removeDisabled: boolean;
-}) {
-  const { attributes, listeners, setNodeRef } = useDraggable({ id: book.id });
-
-  // The source tile stays mounted (dnd-kit measures it) but is hidden while
-  // its overlay copy follows the pointer; the cell shows as empty.
-  return (
-    <div
-      ref={setNodeRef}
-      {...attributes}
-      {...listeners}
-      className={`relative flex h-full touch-none flex-col gap-1 rounded-md bg-white ${
-        isDragSource ? "invisible" : "cursor-grab"
-      }`}
-    >
-      <TileFace book={book} />
-      {onRemove ? (
-        <button
-          type="button"
-          disabled={removeDisabled}
-          onClick={onRemove}
-          onPointerDown={(e) => e.stopPropagation()}
-          className="absolute top-1 right-1 rounded bg-white/90 px-1 text-xs leading-4 text-red-600 shadow-sm hover:bg-white disabled:opacity-50"
-          aria-label={`Remove ${book.title}`}
-        >
-          ×
-        </button>
-      ) : null}
-    </div>
+        {/* Floating drag preview; the custom dropAnimation flies it onto
+            the destination cell, then commits the optimistic move. */}
+        <DragOverlay dropAnimation={dropAnimation}>
+          {activeBook ? (
+            <div className="flex h-full w-full flex-col gap-1 rounded-md bg-white shadow-lg ring-1 ring-black/5">
+              <TileFace book={activeBook} />
+            </div>
+          ) : null}
+        </DragOverlay>
+      </DndContext>
+    </section>
   );
 }
