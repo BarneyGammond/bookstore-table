@@ -16,7 +16,11 @@ export const tableRouter = createTRPCRouter({
     .query(async ({ ctx, input }) => {
       const table = await ctx.db.table.findUnique({
         where: { id: input.id },
-        include: { books: { orderBy: { position: "asc" } } },
+        // Reading order for API cosmetics only; the board places tiles by
+      // explicit col/row.
+      include: {
+        books: { orderBy: [{ row: "asc" }, { col: "asc" }] },
+      },
       });
       if (!table) {
         throw new TRPCError({ code: "NOT_FOUND", message: "Table not found" });

@@ -30,7 +30,8 @@ model Book {
   tableId  String
   table    Table  @relation(fields: [tableId], references: [id], onDelete: Cascade)
   workId   String
-  position Int
+  col      Int
+  row      Int
 
   // Snapshot of Open Library details captured at add time.
   title    String
@@ -40,7 +41,8 @@ model Book {
   createdAt DateTime @default(now())
 
   @@unique([tableId, workId])
-  @@index([tableId, position])
+  @@unique([tableId, col, row])
+  @@index([tableId, row, col])
   @@map("book")
 }
 

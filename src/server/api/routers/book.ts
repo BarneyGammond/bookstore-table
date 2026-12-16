@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import { createTRPCRouter, publicProcedure } from "~/server/api/trpc";
+import { GRID_COLS, MAX_ROW, cellKey, firstFreeCell } from "./grid";
 
 const openLibrarySearchSchema = z.object({
   docs: z.array(
@@ -81,14 +82,19 @@ export const bookRouter = createTRPCRouter({
         throw new TRPCError({ code: "NOT_FOUND", message: "Table not found" });
       }
 
-      const last = await ctx.db.book.findFirst({
-        where: { tableId: input.tableId },
-        orderBy: { position: "desc" },
-        select: { position: true },
-      });
+      const occupied = new Set(
+        (
+          await ctx.db.book.findMany({
+            where: { tableId: input.tableId },
+            select: { col: true, row: true },
+          })
+        ).map(cellKey),
+      );
+      const cell = firstFreeCell(occupied);
 
       // Upsert on the (tableId, workId) unique constraint: re-adding a book
-      // refreshes its snapshot instead of erroring.
+      // refreshes its snapshot and keeps its current cell; a new book takes
+      // the first free cell.
       return ctx.db.book.upsert({
         where: {
           tableId_workId: { tableId: input.tableId, workId: input.workId },
@@ -96,7 +102,8 @@ export const bookRouter = createTRPCRouter({
         create: {
           tableId: input.tableId,
           workId: input.workId,
-          position: (last?.position ?? -1) + 1,
+          col: cell.col,
+          row: cell.row,
           title: input.title,
           author: input.author,
           coverUrl: input.coverUrl,
@@ -122,52 +129,53 @@ export const bookRouter = createTRPCRouter({
       return ctx.db.book.delete({ where: { id: input.id } });
     }),
 
-  reorder: publicProcedure
+  moveBook: publicProcedure
     .input(
       z.object({
-        tableId: z.string().min(1),
-        orderedIds: z
-          .array(z.string().min(1))
-          .min(1)
-          .max(500)
-          .refine((ids) => new Set(ids).size === ids.length, {
-            message: "orderedIds must not contain duplicates",
-          }),
+        id: z.string().min(1),
+        col: z.number().int().min(0).max(GRID_COLS - 1),
+        row: z.number().int().min(0).max(MAX_ROW),
       }),
     )
     .mutation(async ({ ctx, input }) => {
-      const table = await ctx.db.table.findUnique({
-        where: { id: input.tableId },
-        select: { id: true },
-      });
-      if (!table) {
-        throw new TRPCError({ code: "NOT_FOUND", message: "Table not found" });
-      }
-
-      // Densely reindex positions 0..n-1 in one transaction. The id set must
-      // match the table's books exactly; otherwise nothing is written.
       await ctx.db.$transaction(async (tx) => {
-        const books = await tx.book.findMany({
-          where: { tableId: input.tableId },
+        const mover = await tx.book.findUnique({
+          where: { id: input.id },
+          select: { id: true, tableId: true, col: true, row: true },
+        });
+        if (!mover) {
+          throw new TRPCError({ code: "NOT_FOUND", message: "Book not found" });
+        }
+
+        const occupant = await tx.book.findFirst({
+          where: { tableId: mover.tableId, col: input.col, row: input.row },
           select: { id: true },
         });
-        const existingIds = new Set(books.map((book) => book.id));
-        if (
-          existingIds.size !== input.orderedIds.length ||
-          input.orderedIds.some((id) => !existingIds.has(id))
-        ) {
-          throw new TRPCError({
-            code: "NOT_FOUND",
-            message: "Books do not match the table's contents",
+
+        if (occupant?.id === mover.id) return;
+
+        if (!occupant) {
+          await tx.book.update({
+            where: { id: mover.id },
+            data: { col: input.col, row: input.row },
           });
+          return;
         }
 
-        for (const [index, id] of input.orderedIds.entries()) {
-          await tx.book.updateMany({
-            where: { id, tableId: input.tableId },
-            data: { position: index },
-          });
-        }
+        // Swap. (tableId, col, row) is unique and enforced immediately, so the
+        // mover steps out to a scratch cell first. The scratch row is above
+        // MAX_ROW, so only concurrent swaps can collide there — one loses and
+        // the client retries, matching the last-write-wins stance.
+        const scratch = { col: 0, row: MAX_ROW + 1 };
+        await tx.book.update({ where: { id: mover.id }, data: scratch });
+        await tx.book.update({
+          where: { id: occupant.id },
+          data: { col: mover.col, row: mover.row },
+        });
+        await tx.book.update({
+          where: { id: mover.id },
+          data: { col: input.col, row: input.row },
+        });
       });
     }),
 });

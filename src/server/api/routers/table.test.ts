@@ -31,7 +31,7 @@ describe("table.get", () => {
     });
     expect(findUnique).toHaveBeenCalledWith({
       where: { id: "missing" },
-      include: { books: { orderBy: { position: "asc" } } },
+      include: { books: { orderBy: [{ row: "asc" }, { col: "asc" }] } },
     });
   });
 });

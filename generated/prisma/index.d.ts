@@ -2456,18 +2456,21 @@ export namespace Prisma {
   }
 
   export type BookAvgAggregateOutputType = {
-    position: number | null
+    col: number | null
+    row: number | null
   }
 
   export type BookSumAggregateOutputType = {
-    position: number | null
+    col: number | null
+    row: number | null
   }
 
   export type BookMinAggregateOutputType = {
     id: string | null
     tableId: string | null
     workId: string | null
-    position: number | null
+    col: number | null
+    row: number | null
     title: string | null
     author: string | null
     coverUrl: string | null
@@ -2478,7 +2481,8 @@ export namespace Prisma {
     id: string | null
     tableId: string | null
     workId: string | null
-    position: number | null
+    col: number | null
+    row: number | null
     title: string | null
     author: string | null
     coverUrl: string | null
@@ -2489,7 +2493,8 @@ export namespace Prisma {
     id: number
     tableId: number
     workId: number
-    position: number
+    col: number
+    row: number
     title: number
     author: number
     coverUrl: number
@@ -2499,18 +2504,21 @@ export namespace Prisma {
 
 
   export type BookAvgAggregateInputType = {
-    position?: true
+    col?: true
+    row?: true
   }
 
   export type BookSumAggregateInputType = {
-    position?: true
+    col?: true
+    row?: true
   }
 
   export type BookMinAggregateInputType = {
     id?: true
     tableId?: true
     workId?: true
-    position?: true
+    col?: true
+    row?: true
     title?: true
     author?: true
     coverUrl?: true
@@ -2521,7 +2529,8 @@ export namespace Prisma {
     id?: true
     tableId?: true
     workId?: true
-    position?: true
+    col?: true
+    row?: true
     title?: true
     author?: true
     coverUrl?: true
@@ -2532,7 +2541,8 @@ export namespace Prisma {
     id?: true
     tableId?: true
     workId?: true
-    position?: true
+    col?: true
+    row?: true
     title?: true
     author?: true
     coverUrl?: true
@@ -2630,7 +2640,8 @@ export namespace Prisma {
     id: string
     tableId: string
     workId: string
-    position: number
+    col: number
+    row: number
     title: string
     author: string
     coverUrl: string | null
@@ -2660,7 +2671,8 @@ export namespace Prisma {
     id?: boolean
     tableId?: boolean
     workId?: boolean
-    position?: boolean
+    col?: boolean
+    row?: boolean
     title?: boolean
     author?: boolean
     coverUrl?: boolean
@@ -2672,7 +2684,8 @@ export namespace Prisma {
     id?: boolean
     tableId?: boolean
     workId?: boolean
-    position?: boolean
+    col?: boolean
+    row?: boolean
     title?: boolean
     author?: boolean
     coverUrl?: boolean
@@ -2684,7 +2697,8 @@ export namespace Prisma {
     id?: boolean
     tableId?: boolean
     workId?: boolean
-    position?: boolean
+    col?: boolean
+    row?: boolean
     title?: boolean
     author?: boolean
     coverUrl?: boolean
@@ -2696,14 +2710,15 @@ export namespace Prisma {
     id?: boolean
     tableId?: boolean
     workId?: boolean
-    position?: boolean
+    col?: boolean
+    row?: boolean
     title?: boolean
     author?: boolean
     coverUrl?: boolean
     createdAt?: boolean
   }
 
-  export type BookOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "tableId" | "workId" | "position" | "title" | "author" | "coverUrl" | "createdAt", ExtArgs["result"]["book"]>
+  export type BookOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "tableId" | "workId" | "col" | "row" | "title" | "author" | "coverUrl" | "createdAt", ExtArgs["result"]["book"]>
   export type BookInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     table?: boolean | TableDefaultArgs<ExtArgs>
   }
@@ -2723,7 +2738,8 @@ export namespace Prisma {
       id: string
       tableId: string
       workId: string
-      position: number
+      col: number
+      row: number
       title: string
       author: string
       coverUrl: string | null
@@ -3155,7 +3171,8 @@ export namespace Prisma {
     readonly id: FieldRef<"Book", 'String'>
     readonly tableId: FieldRef<"Book", 'String'>
     readonly workId: FieldRef<"Book", 'String'>
-    readonly position: FieldRef<"Book", 'Int'>
+    readonly col: FieldRef<"Book", 'Int'>
+    readonly row: FieldRef<"Book", 'Int'>
     readonly title: FieldRef<"Book", 'String'>
     readonly author: FieldRef<"Book", 'String'>
     readonly coverUrl: FieldRef<"Book", 'String'>
@@ -7993,7 +8010,8 @@ export namespace Prisma {
     id: 'id',
     tableId: 'tableId',
     workId: 'workId',
-    position: 'position',
+    col: 'col',
+    row: 'row',
     title: 'title',
     author: 'author',
     coverUrl: 'coverUrl',
@@ -8213,7 +8231,8 @@ export namespace Prisma {
     id?: StringFilter<"Book"> | string
     tableId?: StringFilter<"Book"> | string
     workId?: StringFilter<"Book"> | string
-    position?: IntFilter<"Book"> | number
+    col?: IntFilter<"Book"> | number
+    row?: IntFilter<"Book"> | number
     title?: StringFilter<"Book"> | string
     author?: StringFilter<"Book"> | string
     coverUrl?: StringNullableFilter<"Book"> | string | null
@@ -8225,7 +8244,8 @@ export namespace Prisma {
     id?: SortOrder
     tableId?: SortOrder
     workId?: SortOrder
-    position?: SortOrder
+    col?: SortOrder
+    row?: SortOrder
     title?: SortOrder
     author?: SortOrder
     coverUrl?: SortOrderInput | SortOrder
@@ -8236,24 +8256,27 @@ export namespace Prisma {
   export type BookWhereUniqueInput = Prisma.AtLeast<{
     id?: string
     tableId_workId?: BookTableIdWorkIdCompoundUniqueInput
+    tableId_col_row?: BookTableIdColRowCompoundUniqueInput
     AND?: BookWhereInput | BookWhereInput[]
     OR?: BookWhereInput[]
     NOT?: BookWhereInput | BookWhereInput[]
     tableId?: StringFilter<"Book"> | string
     workId?: StringFilter<"Book"> | string
-    position?: IntFilter<"Book"> | number
+    col?: IntFilter<"Book"> | number
+    row?: IntFilter<"Book"> | number
     title?: StringFilter<"Book"> | string
     author?: StringFilter<"Book"> | string
     coverUrl?: StringNullableFilter<"Book"> | string | null
     createdAt?: DateTimeFilter<"Book"> | Date | string
     table?: XOR<TableScalarRelationFilter, TableWhereInput>
-  }, "id" | "tableId_workId">
+  }, "id" | "tableId_workId" | "tableId_col_row">
 
   export type BookOrderByWithAggregationInput = {
     id?: SortOrder
     tableId?: SortOrder
     workId?: SortOrder
-    position?: SortOrder
+    col?: SortOrder
+    row?: SortOrder
     title?: SortOrder
     author?: SortOrder
     coverUrl?: SortOrderInput | SortOrder
@@ -8272,7 +8295,8 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"Book"> | string
     tableId?: StringWithAggregatesFilter<"Book"> | string
     workId?: StringWithAggregatesFilter<"Book"> | string
-    position?: IntWithAggregatesFilter<"Book"> | number
+    col?: IntWithAggregatesFilter<"Book"> | number
+    row?: IntWithAggregatesFilter<"Book"> | number
     title?: StringWithAggregatesFilter<"Book"> | string
     author?: StringWithAggregatesFilter<"Book"> | string
     coverUrl?: StringNullableWithAggregatesFilter<"Book"> | string | null
@@ -8625,7 +8649,8 @@ export namespace Prisma {
   export type BookCreateInput = {
     id?: string
     workId: string
-    position: number
+    col: number
+    row: number
     title: string
     author: string
     coverUrl?: string | null
@@ -8637,7 +8662,8 @@ export namespace Prisma {
     id?: string
     tableId: string
     workId: string
-    position: number
+    col: number
+    row: number
     title: string
     author: string
     coverUrl?: string | null
@@ -8647,7 +8673,8 @@ export namespace Prisma {
   export type BookUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     workId?: StringFieldUpdateOperationsInput | string
-    position?: IntFieldUpdateOperationsInput | number
+    col?: IntFieldUpdateOperationsInput | number
+    row?: IntFieldUpdateOperationsInput | number
     title?: StringFieldUpdateOperationsInput | string
     author?: StringFieldUpdateOperationsInput | string
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
@@ -8659,7 +8686,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     tableId?: StringFieldUpdateOperationsInput | string
     workId?: StringFieldUpdateOperationsInput | string
-    position?: IntFieldUpdateOperationsInput | number
+    col?: IntFieldUpdateOperationsInput | number
+    row?: IntFieldUpdateOperationsInput | number
     title?: StringFieldUpdateOperationsInput | string
     author?: StringFieldUpdateOperationsInput | string
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
@@ -8670,7 +8698,8 @@ export namespace Prisma {
     id?: string
     tableId: string
     workId: string
-    position: number
+    col: number
+    row: number
     title: string
     author: string
     coverUrl?: string | null
@@ -8680,7 +8709,8 @@ export namespace Prisma {
   export type BookUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     workId?: StringFieldUpdateOperationsInput | string
-    position?: IntFieldUpdateOperationsInput | number
+    col?: IntFieldUpdateOperationsInput | number
+    row?: IntFieldUpdateOperationsInput | number
     title?: StringFieldUpdateOperationsInput | string
     author?: StringFieldUpdateOperationsInput | string
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
@@ -8691,7 +8721,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     tableId?: StringFieldUpdateOperationsInput | string
     workId?: StringFieldUpdateOperationsInput | string
-    position?: IntFieldUpdateOperationsInput | number
+    col?: IntFieldUpdateOperationsInput | number
+    row?: IntFieldUpdateOperationsInput | number
     title?: StringFieldUpdateOperationsInput | string
     author?: StringFieldUpdateOperationsInput | string
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
@@ -9156,11 +9187,18 @@ export namespace Prisma {
     workId: string
   }
 
+  export type BookTableIdColRowCompoundUniqueInput = {
+    tableId: string
+    col: number
+    row: number
+  }
+
   export type BookCountOrderByAggregateInput = {
     id?: SortOrder
     tableId?: SortOrder
     workId?: SortOrder
-    position?: SortOrder
+    col?: SortOrder
+    row?: SortOrder
     title?: SortOrder
     author?: SortOrder
     coverUrl?: SortOrder
@@ -9168,14 +9206,16 @@ export namespace Prisma {
   }
 
   export type BookAvgOrderByAggregateInput = {
-    position?: SortOrder
+    col?: SortOrder
+    row?: SortOrder
   }
 
   export type BookMaxOrderByAggregateInput = {
     id?: SortOrder
     tableId?: SortOrder
     workId?: SortOrder
-    position?: SortOrder
+    col?: SortOrder
+    row?: SortOrder
     title?: SortOrder
     author?: SortOrder
     coverUrl?: SortOrder
@@ -9186,7 +9226,8 @@ export namespace Prisma {
     id?: SortOrder
     tableId?: SortOrder
     workId?: SortOrder
-    position?: SortOrder
+    col?: SortOrder
+    row?: SortOrder
     title?: SortOrder
     author?: SortOrder
     coverUrl?: SortOrder
@@ -9194,7 +9235,8 @@ export namespace Prisma {
   }
 
   export type BookSumOrderByAggregateInput = {
-    position?: SortOrder
+    col?: SortOrder
+    row?: SortOrder
   }
 
   export type IntWithAggregatesFilter<$PrismaModel = never> = {
@@ -9805,7 +9847,8 @@ export namespace Prisma {
   export type BookCreateWithoutTableInput = {
     id?: string
     workId: string
-    position: number
+    col: number
+    row: number
     title: string
     author: string
     coverUrl?: string | null
@@ -9815,7 +9858,8 @@ export namespace Prisma {
   export type BookUncheckedCreateWithoutTableInput = {
     id?: string
     workId: string
-    position: number
+    col: number
+    row: number
     title: string
     author: string
     coverUrl?: string | null
@@ -9855,7 +9899,8 @@ export namespace Prisma {
     id?: StringFilter<"Book"> | string
     tableId?: StringFilter<"Book"> | string
     workId?: StringFilter<"Book"> | string
-    position?: IntFilter<"Book"> | number
+    col?: IntFilter<"Book"> | number
+    row?: IntFilter<"Book"> | number
     title?: StringFilter<"Book"> | string
     author?: StringFilter<"Book"> | string
     coverUrl?: StringNullableFilter<"Book"> | string | null
@@ -10164,7 +10209,8 @@ export namespace Prisma {
   export type BookCreateManyTableInput = {
     id?: string
     workId: string
-    position: number
+    col: number
+    row: number
     title: string
     author: string
     coverUrl?: string | null
@@ -10174,7 +10220,8 @@ export namespace Prisma {
   export type BookUpdateWithoutTableInput = {
     id?: StringFieldUpdateOperationsInput | string
     workId?: StringFieldUpdateOperationsInput | string
-    position?: IntFieldUpdateOperationsInput | number
+    col?: IntFieldUpdateOperationsInput | number
+    row?: IntFieldUpdateOperationsInput | number
     title?: StringFieldUpdateOperationsInput | string
     author?: StringFieldUpdateOperationsInput | string
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
@@ -10184,7 +10231,8 @@ export namespace Prisma {
   export type BookUncheckedUpdateWithoutTableInput = {
     id?: StringFieldUpdateOperationsInput | string
     workId?: StringFieldUpdateOperationsInput | string
-    position?: IntFieldUpdateOperationsInput | number
+    col?: IntFieldUpdateOperationsInput | number
+    row?: IntFieldUpdateOperationsInput | number
     title?: StringFieldUpdateOperationsInput | string
     author?: StringFieldUpdateOperationsInput | string
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
@@ -10194,7 +10242,8 @@ export namespace Prisma {
   export type BookUncheckedUpdateManyWithoutTableInput = {
     id?: StringFieldUpdateOperationsInput | string
     workId?: StringFieldUpdateOperationsInput | string
-    position?: IntFieldUpdateOperationsInput | number
+    col?: IntFieldUpdateOperationsInput | number
+    row?: IntFieldUpdateOperationsInput | number
     title?: StringFieldUpdateOperationsInput | string
     author?: StringFieldUpdateOperationsInput | string
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
