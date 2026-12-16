@@ -25,13 +25,15 @@ export const tableRouter = createTRPCRouter({
     }),
 
   create: publicProcedure
-    .input(z.object({ name: z.string().min(1).max(200).trim() }))
+    .input(z.object({ name: z.string().trim().min(1).max(200) }))
     .mutation(({ ctx, input }) => {
       return ctx.db.table.create({ data: { name: input.name } });
     }),
 
   rename: publicProcedure
-    .input(z.object({ id: z.string(), name: z.string().min(1).max(200).trim() }))
+    .input(
+      z.object({ id: z.string(), name: z.string().trim().min(1).max(200) }),
+    )
     .mutation(async ({ ctx, input }) => {
       const existing = await ctx.db.table.findUnique({ where: { id: input.id } });
       if (!existing) {
