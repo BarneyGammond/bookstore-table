@@ -121,4 +121,53 @@ export const bookRouter = createTRPCRouter({
       }
       return ctx.db.book.delete({ where: { id: input.id } });
     }),
+
+  reorder: publicProcedure
+    .input(
+      z.object({
+        tableId: z.string().min(1),
+        orderedIds: z
+          .array(z.string().min(1))
+          .min(1)
+          .max(500)
+          .refine((ids) => new Set(ids).size === ids.length, {
+            message: "orderedIds must not contain duplicates",
+          }),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const table = await ctx.db.table.findUnique({
+        where: { id: input.tableId },
+        select: { id: true },
+      });
+      if (!table) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Table not found" });
+      }
+
+      // Densely reindex positions 0..n-1 in one transaction. The id set must
+      // match the table's books exactly; otherwise nothing is written.
+      await ctx.db.$transaction(async (tx) => {
+        const books = await tx.book.findMany({
+          where: { tableId: input.tableId },
+          select: { id: true },
+        });
+        const existingIds = new Set(books.map((book) => book.id));
+        if (
+          existingIds.size !== input.orderedIds.length ||
+          input.orderedIds.some((id) => !existingIds.has(id))
+        ) {
+          throw new TRPCError({
+            code: "NOT_FOUND",
+            message: "Books do not match the table's contents",
+          });
+        }
+
+        for (const [index, id] of input.orderedIds.entries()) {
+          await tx.book.updateMany({
+            where: { id, tableId: input.tableId },
+            data: { position: index },
+          });
+        }
+      });
+    }),
 });

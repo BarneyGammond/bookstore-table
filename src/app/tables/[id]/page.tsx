@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { BookTable } from "~/app/_components/book-table";
+import { BookGrid } from "~/app/_components/book-grid";
 import { api, HydrateClient } from "~/trpc/server";
 import { formatDate } from "~/utils/dates";
 
@@ -29,7 +29,7 @@ export default async function TablePage({
           <h1 className="text-3xl font-bold">{table.name}</h1>
           <p className="text-sm">Created {formatDate(table.createdAt)}</p>
         </div>
-        <BookTable tableId={id} />
+        <BookGrid tableId={id} />
       </main>
     </HydrateClient>
   );

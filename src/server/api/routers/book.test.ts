@@ -88,6 +88,92 @@ describe("book.addBook", () => {
   });
 });
 
+describe("book.reorder", () => {
+  const makeTx = ({
+    bookIds,
+    updateMany = vi.fn(),
+  }: {
+    bookIds: string[];
+    updateMany?: ReturnType<typeof vi.fn>;
+  }) => {
+    const tx = {
+      book: {
+        findMany: vi
+          .fn()
+          .mockResolvedValue(bookIds.map((id) => ({ id }))),
+        updateMany,
+      },
+    };
+    const $transaction = vi.fn(async (fn: (tx: unknown) => Promise<unknown>) =>
+      fn(tx),
+    );
+    return { tx, $transaction };
+  };
+
+  const callerWith = (db: Record<string, unknown>) =>
+    createCaller(ctx({ table: { findUnique: vi.fn().mockResolvedValue({ id: "t1" }) }, ...db }));
+
+  it("throws NOT_FOUND when the table does not exist", async () => {
+    const caller = createCaller(
+      ctx({ table: { findUnique: vi.fn().mockResolvedValue(null) }, $transaction: vi.fn() }),
+    );
+
+    await expect(
+      caller.reorder({ tableId: "missing", orderedIds: ["b1"] }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+  });
+
+  it("throws NOT_FOUND and writes nothing when ids do not match the table's books", async () => {
+    const updateMany = vi.fn();
+    const { $transaction } = makeTx({ bookIds: ["b1", "b2"], updateMany });
+    const caller = callerWith({ $transaction });
+
+    await expect(
+      caller.reorder({ tableId: "t1", orderedIds: ["b1", "b999"] }),
+    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    expect(updateMany).not.toHaveBeenCalled();
+  });
+
+  it("rejects an empty ordered id list", async () => {
+    const caller = callerWith({ $transaction: vi.fn() });
+
+    await expect(
+      caller.reorder({ tableId: "t1", orderedIds: [] }),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
+  it("rejects duplicate ids", async () => {
+    const caller = callerWith({ $transaction: vi.fn() });
+
+    await expect(
+      caller.reorder({ tableId: "t1", orderedIds: ["b1", "b1"] }),
+    ).rejects.toMatchObject({ code: "BAD_REQUEST" });
+  });
+
+  it("issues one updateMany per book with positions 0..n-1 inside a single transaction", async () => {
+    const updateMany = vi.fn();
+    const { $transaction } = makeTx({ bookIds: ["b1", "b2", "b3"], updateMany });
+    const caller = callerWith({ $transaction });
+
+    await caller.reorder({ tableId: "t1", orderedIds: ["b3", "b1", "b2"] });
+
+    expect($transaction).toHaveBeenCalledTimes(1);
+    expect(updateMany).toHaveBeenCalledTimes(3);
+    expect(updateMany).toHaveBeenNthCalledWith(1, {
+      where: { id: "b3", tableId: "t1" },
+      data: { position: 0 },
+    });
+    expect(updateMany).toHaveBeenNthCalledWith(2, {
+      where: { id: "b1", tableId: "t1" },
+      data: { position: 1 },
+    });
+    expect(updateMany).toHaveBeenNthCalledWith(3, {
+      where: { id: "b2", tableId: "t1" },
+      data: { position: 2 },
+    });
+  });
+});
+
 describe("book input validation", () => {
   it("rejects addBook with a non-URL coverUrl", async () => {
     const caller = createCaller(ctx({ table: {}, book: {} }));
