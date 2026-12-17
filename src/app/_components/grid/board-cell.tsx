@@ -12,6 +12,7 @@ export function BoardCell({
   isDragSource,
   onRemove,
   removeDisabled,
+  onOpen,
 }: {
   col: number;
   row: number;
@@ -19,6 +20,7 @@ export function BoardCell({
   isDragSource: boolean;
   onRemove?: () => void;
   removeDisabled: boolean;
+  onOpen?: () => void;
 }) {
   const { setNodeRef, isOver } = useDroppable({
     id: cellDroppableId(col, row),
@@ -39,6 +41,7 @@ export function BoardCell({
           isDragSource={isDragSource}
           onRemove={onRemove}
           removeDisabled={removeDisabled}
+          onOpen={onOpen}
         />
       ) : null}
     </div>

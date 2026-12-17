@@ -15,6 +15,7 @@ import {
 } from "@dnd-kit/core";
 
 import { AddBookForm } from "~/app/_components/add-book-form";
+import { BookDialog } from "~/app/_components/book-dialog";
 import {
   CELL_H,
   CELL_INNER_INSET,
@@ -44,6 +45,17 @@ export function BookGrid({ tableId }: { tableId: string }) {
   );
 
   const moveBook = api.book.moveBook.useMutation();
+
+  // Details dialog: the selected book is derived from the table.get cache,
+  // so it stays fresh without a second query.
+  const [selectedBookId, setSelectedBookId] = useState<string | null>(null);
+  const selectedBook = selectedBookId
+    ? (table.books.find((book) => book.id === selectedBookId) ?? null)
+    : null;
+  const removeFromDialog = (bookId: string) => {
+    setSelectedBookId(null);
+    removeBook.mutate({ id: bookId });
+  };
 
   // The floating drag preview is our state, not dnd-kit's isDragging: it is
   // cleared in the same synchronous block as the optimistic cache write, so
@@ -248,6 +260,7 @@ export function BookGrid({ tableId }: { tableId: string }) {
                       ? () => removeBook.mutate({ id: book.id })
                       : undefined
                   }
+                  onOpen={book ? () => setSelectedBookId(book.id) : undefined}
                 />
               );
             })}
@@ -263,6 +276,15 @@ export function BookGrid({ tableId }: { tableId: string }) {
           ) : null}
         </DragOverlay>
       </DndContext>
+
+      {selectedBook ? (
+        <BookDialog
+          book={selectedBook}
+          removeDisabled={removeBook.isPending}
+          onRemove={() => removeFromDialog(selectedBook.id)}
+          onClose={() => setSelectedBookId(null)}
+        />
+      ) : null}
     </section>
   );
 }
