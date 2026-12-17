@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 
 import { BookGrid } from "~/app/_components/book-grid";
-import { SizeSelect } from "~/app/tables/[id]/size-select";
+import { BoundsSteppers } from "~/app/tables/[id]/bounds-steppers";
 import { api, HydrateClient } from "~/trpc/server";
 import { formatDate } from "~/utils/dates";
 
@@ -29,7 +29,7 @@ export default async function TablePage({
           <Link href="/">← All tables</Link>
           <div className="flex items-baseline gap-3">
             <h1 className="text-3xl font-bold">{table.name}</h1>
-            <SizeSelect tableId={id} />
+            <BoundsSteppers tableId={id} />
           </div>
           <p className="text-sm">Created {formatDate(table.createdAt)}</p>
         </div>

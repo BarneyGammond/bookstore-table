@@ -18,7 +18,8 @@ datasource db {
 model Table {
   id        String   @id @default(cuid())
   name      String
-  size      Int      @default(12)
+  cols      Int      @default(12)
+  rows      Int      @default(12)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   books     Book[]

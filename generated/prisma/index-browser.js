@@ -124,7 +124,8 @@ exports.Prisma.TransactionIsolationLevel = makeStrictEnum({
 exports.Prisma.TableScalarFieldEnum = {
   id: 'id',
   name: 'name',
-  size: 'size',
+  cols: 'cols',
+  rows: 'rows',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 };

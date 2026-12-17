@@ -204,15 +204,16 @@ export function BookGrid({ tableId }: { tableId: string }) {
 
   const addedWorkIds = new Set(table.books.map((book) => book.workId));
 
-  const size = table.size;
+  const cols = table.cols;
+  const rows = table.rows;
 
   const bookByCell = new Map(
     table.books.map((book) => [cellKey(book), book] as const),
   );
 
   const cells: Array<{ col: number; row: number }> = [];
-  for (let row = 0; row < size; row++) {
-    for (let col = 0; col < size; col++) {
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
       cells.push({ col, row });
     }
   }
@@ -240,8 +241,8 @@ export function BookGrid({ tableId }: { tableId: string }) {
           <div
             className="grid"
             style={{
-              width: size * CELL_W,
-              gridTemplateColumns: `repeat(${size}, ${CELL_W}px)`,
+              width: cols * CELL_W,
+              gridTemplateColumns: `repeat(${cols}, ${CELL_W}px)`,
               gridAutoRows: `${CELL_H}px`,
             }}
           >

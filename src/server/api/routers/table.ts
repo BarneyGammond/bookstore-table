@@ -61,13 +61,16 @@ export const tableRouter = createTRPCRouter({
       return ctx.db.table.delete({ where: { id: input.id } });
     }),
 
-  // Shrink is blocked when any book sits outside the new bounds: the board is
-  // a square, so a book at col >= size or row >= size would strand outside it.
-  setSize: publicProcedure
+  // A shrink that would strand books is clamped to the closest valid count
+  // instead of rejected: the smallest count that still contains every book on
+  // that axis (floored at MIN_SIZE). Books can never sit at col/row >=
+  // MAX_SIZE (moves are zod-capped at MAX_SIZE - 1), so the clamp always
+  // lands within the allowed range.
+  setCols: publicProcedure
     .input(
       z.object({
         id: z.string(),
-        size: z.number().int().min(MIN_SIZE).max(MAX_SIZE),
+        cols: z.number().int().min(MIN_SIZE).max(MAX_SIZE),
       }),
     )
     .mutation(async ({ ctx, input }) => {
@@ -81,19 +84,43 @@ export const tableRouter = createTRPCRouter({
 
       const books = await ctx.db.book.findMany({
         where: { tableId: input.id },
-        select: { col: true, row: true },
+        select: { col: true },
       });
-      if (books.some((book) => book.col >= input.size || book.row >= input.size)) {
-        throw new TRPCError({
-          code: "BAD_REQUEST",
-          message:
-            "Books are outside the new bounds — move them inside before shrinking.",
-        });
-      }
+      const maxCol = books.reduce((max, book) => Math.max(max, book.col), -1);
+      const cols = Math.max(input.cols, maxCol + 1, MIN_SIZE);
 
       return ctx.db.table.update({
         where: { id: input.id },
-        data: { size: input.size },
+        data: { cols },
+      });
+    }),
+
+  setRows: publicProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        rows: z.number().int().min(MIN_SIZE).max(MAX_SIZE),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const existing = await ctx.db.table.findUnique({
+        where: { id: input.id },
+        select: { id: true },
+      });
+      if (!existing) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Table not found" });
+      }
+
+      const books = await ctx.db.book.findMany({
+        where: { tableId: input.id },
+        select: { row: true },
+      });
+      const maxRow = books.reduce((max, book) => Math.max(max, book.row), -1);
+      const rows = Math.max(input.rows, maxRow + 1, MIN_SIZE);
+
+      return ctx.db.table.update({
+        where: { id: input.id },
+        data: { rows },
       });
     }),
 });

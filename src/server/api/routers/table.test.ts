@@ -60,7 +60,10 @@ describe("table.delete", () => {
   });
 });
 
-describe("table.setSize", () => {
+describe.each([
+  ["setCols", "cols", "col"] as const,
+  ["setRows", "rows", "row"] as const,
+])("table.%s", (procedure, field, bookAxis) => {
   const makeDb = ({
     table = { id: "t1" },
     books = [] as Array<{ col: number; row: number }>,
@@ -68,7 +71,11 @@ describe("table.setSize", () => {
     table?: unknown;
     books?: Array<{ col: number; row: number }>;
   } = {}) => {
-    const update = vi.fn().mockResolvedValue({ id: "t1", size: 8 });
+    const update = vi
+      .fn<
+        (args: { where: { id: string }; data: Record<string, number> }) => unknown
+      >()
+      .mockImplementation(({ data }) => ({ id: "t1", ...data }));
     const db = {
       table: {
         findUnique: vi.fn().mockResolvedValue(table),
@@ -76,55 +83,100 @@ describe("table.setSize", () => {
       },
       book: { findMany: vi.fn().mockResolvedValue(books) },
     } as unknown as PrismaClient;
-    return { db, update };
+    return { db, update, caller: createCaller(makeCtx(db)) };
   };
 
-  it("updates the size when it exists", async () => {
-    const { db, update } = makeDb();
-    const caller = createCaller(makeCtx(db));
+  // The two procedures take differently-named inputs, so branch explicitly
+  // rather than calling through a union of procedures.
+  const call = (
+    caller: ReturnType<typeof createCaller>,
+    id: string,
+    value: number,
+  ) =>
+    procedure === "setCols"
+      ? caller.setCols({ id, cols: value })
+      : caller.setRows({ id, rows: value });
 
-    const result = await caller.setSize({ id: "t1", size: 8 });
+  it("updates the axis when the table exists", async () => {
+    const { update, caller } = makeDb();
+
+    const result = await call(caller, "t1", 8);
     expect(update).toHaveBeenCalledWith({
       where: { id: "t1" },
-      data: { size: 8 },
+      data: { [field]: 8 },
     });
-    expect(result).toEqual({ id: "t1", size: 8 });
+    expect(result).toEqual({ id: "t1", [field]: 8 });
   });
 
-  it("blocks the shrink when a book is outside the new bounds", async () => {
-    const { db, update } = makeDb({
+  it("clamps the shrink to the closest valid count", async () => {
+    // A book sits at col 5 / row 4, so the smallest valid count is 6 / 5.
+    const { update, caller } = makeDb({
       books: [{ col: 0, row: 0 }, { col: 5, row: 4 }],
     });
-    const caller = createCaller(makeCtx(db));
 
-    await expect(caller.setSize({ id: "t1", size: 4 })).rejects.toMatchObject({
-      code: "BAD_REQUEST",
+    const result = await call(caller, "t1", 4);
+    expect(update).toHaveBeenCalledWith({
+      where: { id: "t1" },
+      data: { [field]: field === "cols" ? 6 : 5 },
     });
-    expect(update).not.toHaveBeenCalled();
+    expect(result).toEqual({ id: "t1", [field]: field === "cols" ? 6 : 5 });
   });
 
-  it("rejects out-of-range sizes with BAD_REQUEST", async () => {
-    const { db } = makeDb();
-    const caller = createCaller(makeCtx(db));
+  it("persists the requested count when every book fits", async () => {
+    const { update, caller } = makeDb();
 
-    await expect(caller.setSize({ id: "t1", size: 1 })).rejects.toMatchObject({
+    await call(caller, "t1", 4);
+    expect(update).toHaveBeenCalledWith({
+      where: { id: "t1" },
+      data: { [field]: 4 },
+    });
+  });
+
+  it("allows growth regardless of where books sit", async () => {
+    const { update, caller } = makeDb({
+      books: [{ col: 23, row: 23 }],
+    });
+
+    await call(caller, "t1", 24);
+    expect(update).toHaveBeenCalled();
+  });
+
+  it("shrinks while books only exceed the other axis", async () => {
+    // The book sits beyond the axis we are NOT changing (col for setRows,
+    // row for setCols), so this shrink must go through.
+    const { update, caller } = makeDb({
+      books: [
+        {
+          col: bookAxis === "col" ? 0 : 23,
+          row: bookAxis === "col" ? 23 : 0,
+        },
+      ],
+    });
+
+    await call(caller, "t1", 4);
+    expect(update).toHaveBeenCalled();
+  });
+
+  it("rejects out-of-range values with BAD_REQUEST", async () => {
+    const { caller } = makeDb();
+
+    await expect(call(caller, "t1", 1)).rejects.toMatchObject({
       code: "BAD_REQUEST",
     });
-    await expect(caller.setSize({ id: "t1", size: 25 })).rejects.toMatchObject({
+    await expect(call(caller, "t1", 25)).rejects.toMatchObject({
       code: "BAD_REQUEST",
     });
-    await expect(caller.setSize({ id: "t1", size: 4.5 })).rejects.toMatchObject({
+    await expect(call(caller, "t1", 4.5)).rejects.toMatchObject({
       code: "BAD_REQUEST",
     });
   });
 
   it("throws NOT_FOUND when the table does not exist", async () => {
-    const { db, update } = makeDb({ table: null });
-    const caller = createCaller(makeCtx(db));
+    const { update, caller } = makeDb({ table: null });
 
-    await expect(
-      caller.setSize({ id: "missing", size: 8 }),
-    ).rejects.toMatchObject({ code: "NOT_FOUND" });
+    await expect(call(caller, "missing", 8)).rejects.toMatchObject({
+      code: "NOT_FOUND",
+    });
     expect(update).not.toHaveBeenCalled();
   });
 });

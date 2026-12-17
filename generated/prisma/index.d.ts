@@ -1399,17 +1399,20 @@ export namespace Prisma {
   }
 
   export type TableAvgAggregateOutputType = {
-    size: number | null
+    cols: number | null
+    rows: number | null
   }
 
   export type TableSumAggregateOutputType = {
-    size: number | null
+    cols: number | null
+    rows: number | null
   }
 
   export type TableMinAggregateOutputType = {
     id: string | null
     name: string | null
-    size: number | null
+    cols: number | null
+    rows: number | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -1417,7 +1420,8 @@ export namespace Prisma {
   export type TableMaxAggregateOutputType = {
     id: string | null
     name: string | null
-    size: number | null
+    cols: number | null
+    rows: number | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -1425,7 +1429,8 @@ export namespace Prisma {
   export type TableCountAggregateOutputType = {
     id: number
     name: number
-    size: number
+    cols: number
+    rows: number
     createdAt: number
     updatedAt: number
     _all: number
@@ -1433,17 +1438,20 @@ export namespace Prisma {
 
 
   export type TableAvgAggregateInputType = {
-    size?: true
+    cols?: true
+    rows?: true
   }
 
   export type TableSumAggregateInputType = {
-    size?: true
+    cols?: true
+    rows?: true
   }
 
   export type TableMinAggregateInputType = {
     id?: true
     name?: true
-    size?: true
+    cols?: true
+    rows?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -1451,7 +1459,8 @@ export namespace Prisma {
   export type TableMaxAggregateInputType = {
     id?: true
     name?: true
-    size?: true
+    cols?: true
+    rows?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -1459,7 +1468,8 @@ export namespace Prisma {
   export type TableCountAggregateInputType = {
     id?: true
     name?: true
-    size?: true
+    cols?: true
+    rows?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -1554,7 +1564,8 @@ export namespace Prisma {
   export type TableGroupByOutputType = {
     id: string
     name: string
-    size: number
+    cols: number
+    rows: number
     createdAt: Date
     updatedAt: Date
     _count: TableCountAggregateOutputType | null
@@ -1581,7 +1592,8 @@ export namespace Prisma {
   export type TableSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     name?: boolean
-    size?: boolean
+    cols?: boolean
+    rows?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     books?: boolean | Table$booksArgs<ExtArgs>
@@ -1591,7 +1603,8 @@ export namespace Prisma {
   export type TableSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     name?: boolean
-    size?: boolean
+    cols?: boolean
+    rows?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["table"]>
@@ -1599,7 +1612,8 @@ export namespace Prisma {
   export type TableSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     name?: boolean
-    size?: boolean
+    cols?: boolean
+    rows?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["table"]>
@@ -1607,12 +1621,13 @@ export namespace Prisma {
   export type TableSelectScalar = {
     id?: boolean
     name?: boolean
-    size?: boolean
+    cols?: boolean
+    rows?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type TableOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "size" | "createdAt" | "updatedAt", ExtArgs["result"]["table"]>
+  export type TableOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "cols" | "rows" | "createdAt" | "updatedAt", ExtArgs["result"]["table"]>
   export type TableInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     books?: boolean | Table$booksArgs<ExtArgs>
     _count?: boolean | TableCountOutputTypeDefaultArgs<ExtArgs>
@@ -1628,7 +1643,8 @@ export namespace Prisma {
     scalars: $Extensions.GetPayloadResult<{
       id: string
       name: string
-      size: number
+      cols: number
+      rows: number
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["table"]>
@@ -2057,7 +2073,8 @@ export namespace Prisma {
   interface TableFieldRefs {
     readonly id: FieldRef<"Table", 'String'>
     readonly name: FieldRef<"Table", 'String'>
-    readonly size: FieldRef<"Table", 'Int'>
+    readonly cols: FieldRef<"Table", 'Int'>
+    readonly rows: FieldRef<"Table", 'Int'>
     readonly createdAt: FieldRef<"Table", 'DateTime'>
     readonly updatedAt: FieldRef<"Table", 'DateTime'>
   }
@@ -8046,7 +8063,8 @@ export namespace Prisma {
   export const TableScalarFieldEnum: {
     id: 'id',
     name: 'name',
-    size: 'size',
+    cols: 'cols',
+    rows: 'rows',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -8228,7 +8246,8 @@ export namespace Prisma {
     NOT?: TableWhereInput | TableWhereInput[]
     id?: StringFilter<"Table"> | string
     name?: StringFilter<"Table"> | string
-    size?: IntFilter<"Table"> | number
+    cols?: IntFilter<"Table"> | number
+    rows?: IntFilter<"Table"> | number
     createdAt?: DateTimeFilter<"Table"> | Date | string
     updatedAt?: DateTimeFilter<"Table"> | Date | string
     books?: BookListRelationFilter
@@ -8237,7 +8256,8 @@ export namespace Prisma {
   export type TableOrderByWithRelationInput = {
     id?: SortOrder
     name?: SortOrder
-    size?: SortOrder
+    cols?: SortOrder
+    rows?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     books?: BookOrderByRelationAggregateInput
@@ -8249,7 +8269,8 @@ export namespace Prisma {
     OR?: TableWhereInput[]
     NOT?: TableWhereInput | TableWhereInput[]
     name?: StringFilter<"Table"> | string
-    size?: IntFilter<"Table"> | number
+    cols?: IntFilter<"Table"> | number
+    rows?: IntFilter<"Table"> | number
     createdAt?: DateTimeFilter<"Table"> | Date | string
     updatedAt?: DateTimeFilter<"Table"> | Date | string
     books?: BookListRelationFilter
@@ -8258,7 +8279,8 @@ export namespace Prisma {
   export type TableOrderByWithAggregationInput = {
     id?: SortOrder
     name?: SortOrder
-    size?: SortOrder
+    cols?: SortOrder
+    rows?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: TableCountOrderByAggregateInput
@@ -8274,7 +8296,8 @@ export namespace Prisma {
     NOT?: TableScalarWhereWithAggregatesInput | TableScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"Table"> | string
     name?: StringWithAggregatesFilter<"Table"> | string
-    size?: IntWithAggregatesFilter<"Table"> | number
+    cols?: IntWithAggregatesFilter<"Table"> | number
+    rows?: IntWithAggregatesFilter<"Table"> | number
     createdAt?: DateTimeWithAggregatesFilter<"Table"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Table"> | Date | string
   }
@@ -8651,7 +8674,8 @@ export namespace Prisma {
   export type TableCreateInput = {
     id?: string
     name: string
-    size?: number
+    cols?: number
+    rows?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     books?: BookCreateNestedManyWithoutTableInput
@@ -8660,7 +8684,8 @@ export namespace Prisma {
   export type TableUncheckedCreateInput = {
     id?: string
     name: string
-    size?: number
+    cols?: number
+    rows?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     books?: BookUncheckedCreateNestedManyWithoutTableInput
@@ -8669,7 +8694,8 @@ export namespace Prisma {
   export type TableUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    size?: IntFieldUpdateOperationsInput | number
+    cols?: IntFieldUpdateOperationsInput | number
+    rows?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     books?: BookUpdateManyWithoutTableNestedInput
@@ -8678,7 +8704,8 @@ export namespace Prisma {
   export type TableUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    size?: IntFieldUpdateOperationsInput | number
+    cols?: IntFieldUpdateOperationsInput | number
+    rows?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     books?: BookUncheckedUpdateManyWithoutTableNestedInput
@@ -8687,7 +8714,8 @@ export namespace Prisma {
   export type TableCreateManyInput = {
     id?: string
     name: string
-    size?: number
+    cols?: number
+    rows?: number
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -8695,7 +8723,8 @@ export namespace Prisma {
   export type TableUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    size?: IntFieldUpdateOperationsInput | number
+    cols?: IntFieldUpdateOperationsInput | number
+    rows?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -8703,7 +8732,8 @@ export namespace Prisma {
   export type TableUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    size?: IntFieldUpdateOperationsInput | number
+    cols?: IntFieldUpdateOperationsInput | number
+    rows?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -9169,19 +9199,22 @@ export namespace Prisma {
   export type TableCountOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
-    size?: SortOrder
+    cols?: SortOrder
+    rows?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
 
   export type TableAvgOrderByAggregateInput = {
-    size?: SortOrder
+    cols?: SortOrder
+    rows?: SortOrder
   }
 
   export type TableMaxOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
-    size?: SortOrder
+    cols?: SortOrder
+    rows?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -9189,13 +9222,15 @@ export namespace Prisma {
   export type TableMinOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
-    size?: SortOrder
+    cols?: SortOrder
+    rows?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
 
   export type TableSumOrderByAggregateInput = {
-    size?: SortOrder
+    cols?: SortOrder
+    rows?: SortOrder
   }
 
   export type StringWithAggregatesFilter<$PrismaModel = never> = {
@@ -9983,7 +10018,8 @@ export namespace Prisma {
   export type TableCreateWithoutBooksInput = {
     id?: string
     name: string
-    size?: number
+    cols?: number
+    rows?: number
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -9991,7 +10027,8 @@ export namespace Prisma {
   export type TableUncheckedCreateWithoutBooksInput = {
     id?: string
     name: string
-    size?: number
+    cols?: number
+    rows?: number
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -10015,7 +10052,8 @@ export namespace Prisma {
   export type TableUpdateWithoutBooksInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    size?: IntFieldUpdateOperationsInput | number
+    cols?: IntFieldUpdateOperationsInput | number
+    rows?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -10023,7 +10061,8 @@ export namespace Prisma {
   export type TableUncheckedUpdateWithoutBooksInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
-    size?: IntFieldUpdateOperationsInput | number
+    cols?: IntFieldUpdateOperationsInput | number
+    rows?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }

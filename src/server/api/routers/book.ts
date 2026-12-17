@@ -76,7 +76,7 @@ export const bookRouter = createTRPCRouter({
     .mutation(async ({ ctx, input }) => {
       const table = await ctx.db.table.findUnique({
         where: { id: input.tableId },
-        select: { id: true, size: true },
+        select: { id: true, cols: true, rows: true },
       });
       if (!table) {
         throw new TRPCError({ code: "NOT_FOUND", message: "Table not found" });
@@ -92,7 +92,7 @@ export const bookRouter = createTRPCRouter({
       );
       let cell;
       try {
-        cell = firstFreeCell(occupied, { cols: table.size, rows: table.size });
+        cell = firstFreeCell(occupied, { cols: table.cols, rows: table.rows });
       } catch {
         throw new TRPCError({ code: "CONFLICT", message: "Table is full" });
       }
@@ -156,12 +156,12 @@ export const bookRouter = createTRPCRouter({
 
         const table = await tx.table.findUnique({
           where: { id: mover.tableId },
-          select: { size: true },
+          select: { cols: true, rows: true },
         });
         if (!table) {
           throw new TRPCError({ code: "NOT_FOUND", message: "Table not found" });
         }
-        if (input.col >= table.size || input.row >= table.size) {
+        if (input.col >= table.cols || input.row >= table.rows) {
           throw new TRPCError({
             code: "BAD_REQUEST",
             message: "That cell is outside the table's bounds.",
@@ -184,11 +184,11 @@ export const bookRouter = createTRPCRouter({
         }
 
         // Swap. (tableId, col, row) is unique and enforced immediately, so the
-        // mover steps out to a scratch cell first. Row `size` sits just below
-        // a square of rows 0..size-1, so only concurrent swaps on the same
+        // mover steps out to a scratch cell first. Row `rows` sits just below
+        // a board of rows 0..rows-1, so only concurrent swaps on the same
         // table can collide there — one loses and the client retries,
         // matching the last-write-wins stance.
-        const scratch = { col: 0, row: table.size };
+        const scratch = { col: 0, row: table.rows };
         await tx.book.update({ where: { id: mover.id }, data: scratch });
         await tx.book.update({
           where: { id: occupant.id },

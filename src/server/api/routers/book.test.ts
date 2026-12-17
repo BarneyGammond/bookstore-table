@@ -59,7 +59,7 @@ describe("book.addBook", () => {
     const caller = createCaller(
       ctx({
         table: {
-          findUnique: vi.fn().mockResolvedValue({ id: "t1", size: 12 }),
+          findUnique: vi.fn().mockResolvedValue({ id: "t1", cols: 12, rows: 12 }),
         },
         book: {
           findMany: vi.fn().mockResolvedValue([
@@ -95,6 +95,49 @@ describe("book.addBook", () => {
     expect(result).toBe(upserted);
   });
 
+  it("scans the full rectangle before declaring the table full", async () => {
+    // A 2×3 board (cols × rows) with every cell but (1, 1) occupied.
+    const books = [
+      { col: 0, row: 0 },
+      { col: 1, row: 0 },
+      { col: 0, row: 1 },
+      { col: 0, row: 2 },
+      { col: 1, row: 2 },
+    ];
+    const upserted = { id: "b1" };
+    const upsert = vi
+      .fn<() => Promise<typeof upserted>>()
+      .mockResolvedValue(upserted);
+    const caller = createCaller(
+      ctx({
+        table: {
+          findUnique: vi.fn().mockResolvedValue({ id: "t1", cols: 2, rows: 3 }),
+        },
+        book: { findMany: vi.fn().mockResolvedValue(books), upsert },
+      }),
+    );
+
+    await caller.addBook(validCandidate);
+
+    expect(upsert).toHaveBeenCalledWith({
+      where: { tableId_workId: { tableId: "t1", workId: "OL45804W" } },
+      create: {
+        tableId: "t1",
+        workId: "OL45804W",
+        col: 1,
+        row: 1,
+        title: "Dune",
+        author: "Frank Herbert",
+        coverUrl: validCandidate.coverUrl,
+      },
+      update: {
+        title: "Dune",
+        author: "Frank Herbert",
+        coverUrl: validCandidate.coverUrl,
+      },
+    });
+  });
+
   it("throws CONFLICT when the table is full", async () => {
     // Every cell of a 2×2 table occupied.
     const books = [
@@ -106,7 +149,9 @@ describe("book.addBook", () => {
     const upsert = vi.fn();
     const caller = createCaller(
       ctx({
-        table: { findUnique: vi.fn().mockResolvedValue({ id: "t1", size: 2 }) },
+        table: {
+          findUnique: vi.fn().mockResolvedValue({ id: "t1", cols: 2, rows: 2 }),
+        },
         book: { findMany: vi.fn().mockResolvedValue(books), upsert },
       }),
     );
@@ -123,12 +168,14 @@ describe("book.moveBook", () => {
   const makeTx = ({
     mover,
     occupant,
-    tableSize = 12,
+    cols = 12,
+    rows = 12,
     update = vi.fn(),
   }: {
     mover: unknown;
     occupant: unknown;
-    tableSize?: number;
+    cols?: number;
+    rows?: number;
     update?: ReturnType<typeof vi.fn>;
   }) => {
     const tx = {
@@ -138,7 +185,7 @@ describe("book.moveBook", () => {
         update,
       },
       table: {
-        findUnique: vi.fn().mockResolvedValue({ size: tableSize }),
+        findUnique: vi.fn().mockResolvedValue({ cols, rows }),
       },
     };
     const $transaction = vi.fn(async (fn: (tx: unknown) => Promise<unknown>) =>
@@ -215,12 +262,13 @@ describe("book.moveBook", () => {
     });
   });
 
-  it("rejects cells outside the table's size", async () => {
+  it("rejects cells outside the table's bounds, per axis", async () => {
     const update = vi.fn();
     const { $transaction } = makeTx({
       mover: { id: "b1", tableId: "t1", col: 0, row: 0 },
       occupant: null,
-      tableSize: 4,
+      cols: 4,
+      rows: 2,
       update,
     });
     const caller = createCaller(ctx({ $transaction }));
@@ -229,9 +277,11 @@ describe("book.moveBook", () => {
       caller.moveBook({ id: "b1", col: 4, row: 0 }),
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
     await expect(
-      caller.moveBook({ id: "b1", col: 0, row: 4 }),
+      caller.moveBook({ id: "b1", col: 0, row: 2 }),
     ).rejects.toMatchObject({ code: "BAD_REQUEST" });
-    expect(update).not.toHaveBeenCalled();
+    // Inside the bounds on both axes.
+    await caller.moveBook({ id: "b1", col: 3, row: 1 });
+    expect(update).toHaveBeenCalledTimes(1);
   });
 
   it("rejects out-of-bounds cells", async () => {
