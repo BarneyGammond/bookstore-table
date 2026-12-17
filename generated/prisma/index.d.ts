@@ -1392,13 +1392,24 @@ export namespace Prisma {
 
   export type AggregateTable = {
     _count: TableCountAggregateOutputType | null
+    _avg: TableAvgAggregateOutputType | null
+    _sum: TableSumAggregateOutputType | null
     _min: TableMinAggregateOutputType | null
     _max: TableMaxAggregateOutputType | null
+  }
+
+  export type TableAvgAggregateOutputType = {
+    size: number | null
+  }
+
+  export type TableSumAggregateOutputType = {
+    size: number | null
   }
 
   export type TableMinAggregateOutputType = {
     id: string | null
     name: string | null
+    size: number | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -1406,6 +1417,7 @@ export namespace Prisma {
   export type TableMaxAggregateOutputType = {
     id: string | null
     name: string | null
+    size: number | null
     createdAt: Date | null
     updatedAt: Date | null
   }
@@ -1413,15 +1425,25 @@ export namespace Prisma {
   export type TableCountAggregateOutputType = {
     id: number
     name: number
+    size: number
     createdAt: number
     updatedAt: number
     _all: number
   }
 
 
+  export type TableAvgAggregateInputType = {
+    size?: true
+  }
+
+  export type TableSumAggregateInputType = {
+    size?: true
+  }
+
   export type TableMinAggregateInputType = {
     id?: true
     name?: true
+    size?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -1429,6 +1451,7 @@ export namespace Prisma {
   export type TableMaxAggregateInputType = {
     id?: true
     name?: true
+    size?: true
     createdAt?: true
     updatedAt?: true
   }
@@ -1436,6 +1459,7 @@ export namespace Prisma {
   export type TableCountAggregateInputType = {
     id?: true
     name?: true
+    size?: true
     createdAt?: true
     updatedAt?: true
     _all?: true
@@ -1479,6 +1503,18 @@ export namespace Prisma {
     /**
      * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
      * 
+     * Select which fields to average
+    **/
+    _avg?: TableAvgAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
+     * Select which fields to sum
+    **/
+    _sum?: TableSumAggregateInputType
+    /**
+     * {@link https://www.prisma.io/docs/concepts/components/prisma-client/aggregations Aggregation Docs}
+     * 
      * Select which fields to find the minimum value
     **/
     _min?: TableMinAggregateInputType
@@ -1509,6 +1545,8 @@ export namespace Prisma {
     take?: number
     skip?: number
     _count?: TableCountAggregateInputType | true
+    _avg?: TableAvgAggregateInputType
+    _sum?: TableSumAggregateInputType
     _min?: TableMinAggregateInputType
     _max?: TableMaxAggregateInputType
   }
@@ -1516,9 +1554,12 @@ export namespace Prisma {
   export type TableGroupByOutputType = {
     id: string
     name: string
+    size: number
     createdAt: Date
     updatedAt: Date
     _count: TableCountAggregateOutputType | null
+    _avg: TableAvgAggregateOutputType | null
+    _sum: TableSumAggregateOutputType | null
     _min: TableMinAggregateOutputType | null
     _max: TableMaxAggregateOutputType | null
   }
@@ -1540,6 +1581,7 @@ export namespace Prisma {
   export type TableSelect<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     name?: boolean
+    size?: boolean
     createdAt?: boolean
     updatedAt?: boolean
     books?: boolean | Table$booksArgs<ExtArgs>
@@ -1549,6 +1591,7 @@ export namespace Prisma {
   export type TableSelectCreateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     name?: boolean
+    size?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["table"]>
@@ -1556,6 +1599,7 @@ export namespace Prisma {
   export type TableSelectUpdateManyAndReturn<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetSelect<{
     id?: boolean
     name?: boolean
+    size?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }, ExtArgs["result"]["table"]>
@@ -1563,11 +1607,12 @@ export namespace Prisma {
   export type TableSelectScalar = {
     id?: boolean
     name?: boolean
+    size?: boolean
     createdAt?: boolean
     updatedAt?: boolean
   }
 
-  export type TableOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "createdAt" | "updatedAt", ExtArgs["result"]["table"]>
+  export type TableOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "name" | "size" | "createdAt" | "updatedAt", ExtArgs["result"]["table"]>
   export type TableInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     books?: boolean | Table$booksArgs<ExtArgs>
     _count?: boolean | TableCountOutputTypeDefaultArgs<ExtArgs>
@@ -1583,6 +1628,7 @@ export namespace Prisma {
     scalars: $Extensions.GetPayloadResult<{
       id: string
       name: string
+      size: number
       createdAt: Date
       updatedAt: Date
     }, ExtArgs["result"]["table"]>
@@ -2011,6 +2057,7 @@ export namespace Prisma {
   interface TableFieldRefs {
     readonly id: FieldRef<"Table", 'String'>
     readonly name: FieldRef<"Table", 'String'>
+    readonly size: FieldRef<"Table", 'Int'>
     readonly createdAt: FieldRef<"Table", 'DateTime'>
     readonly updatedAt: FieldRef<"Table", 'DateTime'>
   }
@@ -2456,18 +2503,21 @@ export namespace Prisma {
   }
 
   export type BookAvgAggregateOutputType = {
-    position: number | null
+    col: number | null
+    row: number | null
   }
 
   export type BookSumAggregateOutputType = {
-    position: number | null
+    col: number | null
+    row: number | null
   }
 
   export type BookMinAggregateOutputType = {
     id: string | null
     tableId: string | null
     workId: string | null
-    position: number | null
+    col: number | null
+    row: number | null
     title: string | null
     author: string | null
     coverUrl: string | null
@@ -2478,7 +2528,8 @@ export namespace Prisma {
     id: string | null
     tableId: string | null
     workId: string | null
-    position: number | null
+    col: number | null
+    row: number | null
     title: string | null
     author: string | null
     coverUrl: string | null
@@ -2489,7 +2540,8 @@ export namespace Prisma {
     id: number
     tableId: number
     workId: number
-    position: number
+    col: number
+    row: number
     title: number
     author: number
     coverUrl: number
@@ -2499,18 +2551,21 @@ export namespace Prisma {
 
 
   export type BookAvgAggregateInputType = {
-    position?: true
+    col?: true
+    row?: true
   }
 
   export type BookSumAggregateInputType = {
-    position?: true
+    col?: true
+    row?: true
   }
 
   export type BookMinAggregateInputType = {
     id?: true
     tableId?: true
     workId?: true
-    position?: true
+    col?: true
+    row?: true
     title?: true
     author?: true
     coverUrl?: true
@@ -2521,7 +2576,8 @@ export namespace Prisma {
     id?: true
     tableId?: true
     workId?: true
-    position?: true
+    col?: true
+    row?: true
     title?: true
     author?: true
     coverUrl?: true
@@ -2532,7 +2588,8 @@ export namespace Prisma {
     id?: true
     tableId?: true
     workId?: true
-    position?: true
+    col?: true
+    row?: true
     title?: true
     author?: true
     coverUrl?: true
@@ -2630,7 +2687,8 @@ export namespace Prisma {
     id: string
     tableId: string
     workId: string
-    position: number
+    col: number
+    row: number
     title: string
     author: string
     coverUrl: string | null
@@ -2660,7 +2718,8 @@ export namespace Prisma {
     id?: boolean
     tableId?: boolean
     workId?: boolean
-    position?: boolean
+    col?: boolean
+    row?: boolean
     title?: boolean
     author?: boolean
     coverUrl?: boolean
@@ -2672,7 +2731,8 @@ export namespace Prisma {
     id?: boolean
     tableId?: boolean
     workId?: boolean
-    position?: boolean
+    col?: boolean
+    row?: boolean
     title?: boolean
     author?: boolean
     coverUrl?: boolean
@@ -2684,7 +2744,8 @@ export namespace Prisma {
     id?: boolean
     tableId?: boolean
     workId?: boolean
-    position?: boolean
+    col?: boolean
+    row?: boolean
     title?: boolean
     author?: boolean
     coverUrl?: boolean
@@ -2696,14 +2757,15 @@ export namespace Prisma {
     id?: boolean
     tableId?: boolean
     workId?: boolean
-    position?: boolean
+    col?: boolean
+    row?: boolean
     title?: boolean
     author?: boolean
     coverUrl?: boolean
     createdAt?: boolean
   }
 
-  export type BookOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "tableId" | "workId" | "position" | "title" | "author" | "coverUrl" | "createdAt", ExtArgs["result"]["book"]>
+  export type BookOmit<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = $Extensions.GetOmit<"id" | "tableId" | "workId" | "col" | "row" | "title" | "author" | "coverUrl" | "createdAt", ExtArgs["result"]["book"]>
   export type BookInclude<ExtArgs extends $Extensions.InternalArgs = $Extensions.DefaultArgs> = {
     table?: boolean | TableDefaultArgs<ExtArgs>
   }
@@ -2723,7 +2785,8 @@ export namespace Prisma {
       id: string
       tableId: string
       workId: string
-      position: number
+      col: number
+      row: number
       title: string
       author: string
       coverUrl: string | null
@@ -3155,7 +3218,8 @@ export namespace Prisma {
     readonly id: FieldRef<"Book", 'String'>
     readonly tableId: FieldRef<"Book", 'String'>
     readonly workId: FieldRef<"Book", 'String'>
-    readonly position: FieldRef<"Book", 'Int'>
+    readonly col: FieldRef<"Book", 'Int'>
+    readonly row: FieldRef<"Book", 'Int'>
     readonly title: FieldRef<"Book", 'String'>
     readonly author: FieldRef<"Book", 'String'>
     readonly coverUrl: FieldRef<"Book", 'String'>
@@ -7982,6 +8046,7 @@ export namespace Prisma {
   export const TableScalarFieldEnum: {
     id: 'id',
     name: 'name',
+    size: 'size',
     createdAt: 'createdAt',
     updatedAt: 'updatedAt'
   };
@@ -7993,7 +8058,8 @@ export namespace Prisma {
     id: 'id',
     tableId: 'tableId',
     workId: 'workId',
-    position: 'position',
+    col: 'col',
+    row: 'row',
     title: 'title',
     author: 'author',
     coverUrl: 'coverUrl',
@@ -8105,20 +8171,6 @@ export namespace Prisma {
 
 
   /**
-   * Reference to a field of type 'DateTime'
-   */
-  export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>
-    
-
-
-  /**
-   * Reference to a field of type 'DateTime[]'
-   */
-  export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
-    
-
-
-  /**
    * Reference to a field of type 'Int'
    */
   export type IntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int'>
@@ -8129,6 +8181,20 @@ export namespace Prisma {
    * Reference to a field of type 'Int[]'
    */
   export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Int[]'>
+    
+
+
+  /**
+   * Reference to a field of type 'DateTime'
+   */
+  export type DateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime'>
+    
+
+
+  /**
+   * Reference to a field of type 'DateTime[]'
+   */
+  export type ListDateTimeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'DateTime[]'>
     
 
 
@@ -8162,6 +8228,7 @@ export namespace Prisma {
     NOT?: TableWhereInput | TableWhereInput[]
     id?: StringFilter<"Table"> | string
     name?: StringFilter<"Table"> | string
+    size?: IntFilter<"Table"> | number
     createdAt?: DateTimeFilter<"Table"> | Date | string
     updatedAt?: DateTimeFilter<"Table"> | Date | string
     books?: BookListRelationFilter
@@ -8170,6 +8237,7 @@ export namespace Prisma {
   export type TableOrderByWithRelationInput = {
     id?: SortOrder
     name?: SortOrder
+    size?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     books?: BookOrderByRelationAggregateInput
@@ -8181,6 +8249,7 @@ export namespace Prisma {
     OR?: TableWhereInput[]
     NOT?: TableWhereInput | TableWhereInput[]
     name?: StringFilter<"Table"> | string
+    size?: IntFilter<"Table"> | number
     createdAt?: DateTimeFilter<"Table"> | Date | string
     updatedAt?: DateTimeFilter<"Table"> | Date | string
     books?: BookListRelationFilter
@@ -8189,11 +8258,14 @@ export namespace Prisma {
   export type TableOrderByWithAggregationInput = {
     id?: SortOrder
     name?: SortOrder
+    size?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
     _count?: TableCountOrderByAggregateInput
+    _avg?: TableAvgOrderByAggregateInput
     _max?: TableMaxOrderByAggregateInput
     _min?: TableMinOrderByAggregateInput
+    _sum?: TableSumOrderByAggregateInput
   }
 
   export type TableScalarWhereWithAggregatesInput = {
@@ -8202,6 +8274,7 @@ export namespace Prisma {
     NOT?: TableScalarWhereWithAggregatesInput | TableScalarWhereWithAggregatesInput[]
     id?: StringWithAggregatesFilter<"Table"> | string
     name?: StringWithAggregatesFilter<"Table"> | string
+    size?: IntWithAggregatesFilter<"Table"> | number
     createdAt?: DateTimeWithAggregatesFilter<"Table"> | Date | string
     updatedAt?: DateTimeWithAggregatesFilter<"Table"> | Date | string
   }
@@ -8213,7 +8286,8 @@ export namespace Prisma {
     id?: StringFilter<"Book"> | string
     tableId?: StringFilter<"Book"> | string
     workId?: StringFilter<"Book"> | string
-    position?: IntFilter<"Book"> | number
+    col?: IntFilter<"Book"> | number
+    row?: IntFilter<"Book"> | number
     title?: StringFilter<"Book"> | string
     author?: StringFilter<"Book"> | string
     coverUrl?: StringNullableFilter<"Book"> | string | null
@@ -8225,7 +8299,8 @@ export namespace Prisma {
     id?: SortOrder
     tableId?: SortOrder
     workId?: SortOrder
-    position?: SortOrder
+    col?: SortOrder
+    row?: SortOrder
     title?: SortOrder
     author?: SortOrder
     coverUrl?: SortOrderInput | SortOrder
@@ -8236,24 +8311,27 @@ export namespace Prisma {
   export type BookWhereUniqueInput = Prisma.AtLeast<{
     id?: string
     tableId_workId?: BookTableIdWorkIdCompoundUniqueInput
+    tableId_col_row?: BookTableIdColRowCompoundUniqueInput
     AND?: BookWhereInput | BookWhereInput[]
     OR?: BookWhereInput[]
     NOT?: BookWhereInput | BookWhereInput[]
     tableId?: StringFilter<"Book"> | string
     workId?: StringFilter<"Book"> | string
-    position?: IntFilter<"Book"> | number
+    col?: IntFilter<"Book"> | number
+    row?: IntFilter<"Book"> | number
     title?: StringFilter<"Book"> | string
     author?: StringFilter<"Book"> | string
     coverUrl?: StringNullableFilter<"Book"> | string | null
     createdAt?: DateTimeFilter<"Book"> | Date | string
     table?: XOR<TableScalarRelationFilter, TableWhereInput>
-  }, "id" | "tableId_workId">
+  }, "id" | "tableId_workId" | "tableId_col_row">
 
   export type BookOrderByWithAggregationInput = {
     id?: SortOrder
     tableId?: SortOrder
     workId?: SortOrder
-    position?: SortOrder
+    col?: SortOrder
+    row?: SortOrder
     title?: SortOrder
     author?: SortOrder
     coverUrl?: SortOrderInput | SortOrder
@@ -8272,7 +8350,8 @@ export namespace Prisma {
     id?: StringWithAggregatesFilter<"Book"> | string
     tableId?: StringWithAggregatesFilter<"Book"> | string
     workId?: StringWithAggregatesFilter<"Book"> | string
-    position?: IntWithAggregatesFilter<"Book"> | number
+    col?: IntWithAggregatesFilter<"Book"> | number
+    row?: IntWithAggregatesFilter<"Book"> | number
     title?: StringWithAggregatesFilter<"Book"> | string
     author?: StringWithAggregatesFilter<"Book"> | string
     coverUrl?: StringNullableWithAggregatesFilter<"Book"> | string | null
@@ -8572,6 +8651,7 @@ export namespace Prisma {
   export type TableCreateInput = {
     id?: string
     name: string
+    size?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     books?: BookCreateNestedManyWithoutTableInput
@@ -8580,6 +8660,7 @@ export namespace Prisma {
   export type TableUncheckedCreateInput = {
     id?: string
     name: string
+    size?: number
     createdAt?: Date | string
     updatedAt?: Date | string
     books?: BookUncheckedCreateNestedManyWithoutTableInput
@@ -8588,6 +8669,7 @@ export namespace Prisma {
   export type TableUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    size?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     books?: BookUpdateManyWithoutTableNestedInput
@@ -8596,6 +8678,7 @@ export namespace Prisma {
   export type TableUncheckedUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    size?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
     books?: BookUncheckedUpdateManyWithoutTableNestedInput
@@ -8604,6 +8687,7 @@ export namespace Prisma {
   export type TableCreateManyInput = {
     id?: string
     name: string
+    size?: number
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -8611,6 +8695,7 @@ export namespace Prisma {
   export type TableUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    size?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -8618,6 +8703,7 @@ export namespace Prisma {
   export type TableUncheckedUpdateManyInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    size?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -8625,7 +8711,8 @@ export namespace Prisma {
   export type BookCreateInput = {
     id?: string
     workId: string
-    position: number
+    col: number
+    row: number
     title: string
     author: string
     coverUrl?: string | null
@@ -8637,7 +8724,8 @@ export namespace Prisma {
     id?: string
     tableId: string
     workId: string
-    position: number
+    col: number
+    row: number
     title: string
     author: string
     coverUrl?: string | null
@@ -8647,7 +8735,8 @@ export namespace Prisma {
   export type BookUpdateInput = {
     id?: StringFieldUpdateOperationsInput | string
     workId?: StringFieldUpdateOperationsInput | string
-    position?: IntFieldUpdateOperationsInput | number
+    col?: IntFieldUpdateOperationsInput | number
+    row?: IntFieldUpdateOperationsInput | number
     title?: StringFieldUpdateOperationsInput | string
     author?: StringFieldUpdateOperationsInput | string
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
@@ -8659,7 +8748,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     tableId?: StringFieldUpdateOperationsInput | string
     workId?: StringFieldUpdateOperationsInput | string
-    position?: IntFieldUpdateOperationsInput | number
+    col?: IntFieldUpdateOperationsInput | number
+    row?: IntFieldUpdateOperationsInput | number
     title?: StringFieldUpdateOperationsInput | string
     author?: StringFieldUpdateOperationsInput | string
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
@@ -8670,7 +8760,8 @@ export namespace Prisma {
     id?: string
     tableId: string
     workId: string
-    position: number
+    col: number
+    row: number
     title: string
     author: string
     coverUrl?: string | null
@@ -8680,7 +8771,8 @@ export namespace Prisma {
   export type BookUpdateManyMutationInput = {
     id?: StringFieldUpdateOperationsInput | string
     workId?: StringFieldUpdateOperationsInput | string
-    position?: IntFieldUpdateOperationsInput | number
+    col?: IntFieldUpdateOperationsInput | number
+    row?: IntFieldUpdateOperationsInput | number
     title?: StringFieldUpdateOperationsInput | string
     author?: StringFieldUpdateOperationsInput | string
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
@@ -8691,7 +8783,8 @@ export namespace Prisma {
     id?: StringFieldUpdateOperationsInput | string
     tableId?: StringFieldUpdateOperationsInput | string
     workId?: StringFieldUpdateOperationsInput | string
-    position?: IntFieldUpdateOperationsInput | number
+    col?: IntFieldUpdateOperationsInput | number
+    row?: IntFieldUpdateOperationsInput | number
     title?: StringFieldUpdateOperationsInput | string
     author?: StringFieldUpdateOperationsInput | string
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
@@ -9041,6 +9134,17 @@ export namespace Prisma {
     not?: NestedStringFilter<$PrismaModel> | string
   }
 
+  export type IntFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntFilter<$PrismaModel> | number
+  }
+
   export type DateTimeFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
@@ -9065,13 +9169,19 @@ export namespace Prisma {
   export type TableCountOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
+    size?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type TableAvgOrderByAggregateInput = {
+    size?: SortOrder
   }
 
   export type TableMaxOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
+    size?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
   }
@@ -9079,8 +9189,13 @@ export namespace Prisma {
   export type TableMinOrderByAggregateInput = {
     id?: SortOrder
     name?: SortOrder
+    size?: SortOrder
     createdAt?: SortOrder
     updatedAt?: SortOrder
+  }
+
+  export type TableSumOrderByAggregateInput = {
+    size?: SortOrder
   }
 
   export type StringWithAggregatesFilter<$PrismaModel = never> = {
@@ -9101,6 +9216,22 @@ export namespace Prisma {
     _max?: NestedStringFilter<$PrismaModel>
   }
 
+  export type IntWithAggregatesFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
   export type DateTimeWithAggregatesFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
@@ -9113,17 +9244,6 @@ export namespace Prisma {
     _count?: NestedIntFilter<$PrismaModel>
     _min?: NestedDateTimeFilter<$PrismaModel>
     _max?: NestedDateTimeFilter<$PrismaModel>
-  }
-
-  export type IntFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntFilter<$PrismaModel> | number
   }
 
   export type StringNullableFilter<$PrismaModel = never> = {
@@ -9156,11 +9276,18 @@ export namespace Prisma {
     workId: string
   }
 
+  export type BookTableIdColRowCompoundUniqueInput = {
+    tableId: string
+    col: number
+    row: number
+  }
+
   export type BookCountOrderByAggregateInput = {
     id?: SortOrder
     tableId?: SortOrder
     workId?: SortOrder
-    position?: SortOrder
+    col?: SortOrder
+    row?: SortOrder
     title?: SortOrder
     author?: SortOrder
     coverUrl?: SortOrder
@@ -9168,14 +9295,16 @@ export namespace Prisma {
   }
 
   export type BookAvgOrderByAggregateInput = {
-    position?: SortOrder
+    col?: SortOrder
+    row?: SortOrder
   }
 
   export type BookMaxOrderByAggregateInput = {
     id?: SortOrder
     tableId?: SortOrder
     workId?: SortOrder
-    position?: SortOrder
+    col?: SortOrder
+    row?: SortOrder
     title?: SortOrder
     author?: SortOrder
     coverUrl?: SortOrder
@@ -9186,7 +9315,8 @@ export namespace Prisma {
     id?: SortOrder
     tableId?: SortOrder
     workId?: SortOrder
-    position?: SortOrder
+    col?: SortOrder
+    row?: SortOrder
     title?: SortOrder
     author?: SortOrder
     coverUrl?: SortOrder
@@ -9194,23 +9324,8 @@ export namespace Prisma {
   }
 
   export type BookSumOrderByAggregateInput = {
-    position?: SortOrder
-  }
-
-  export type IntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedIntFilter<$PrismaModel>
-    _min?: NestedIntFilter<$PrismaModel>
-    _max?: NestedIntFilter<$PrismaModel>
+    col?: SortOrder
+    row?: SortOrder
   }
 
   export type StringNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -9450,6 +9565,14 @@ export namespace Prisma {
     set?: string
   }
 
+  export type IntFieldUpdateOperationsInput = {
+    set?: number
+    increment?: number
+    decrement?: number
+    multiply?: number
+    divide?: number
+  }
+
   export type DateTimeFieldUpdateOperationsInput = {
     set?: Date | string
   }
@@ -9486,14 +9609,6 @@ export namespace Prisma {
     create?: XOR<TableCreateWithoutBooksInput, TableUncheckedCreateWithoutBooksInput>
     connectOrCreate?: TableCreateOrConnectWithoutBooksInput
     connect?: TableWhereUniqueInput
-  }
-
-  export type IntFieldUpdateOperationsInput = {
-    set?: number
-    increment?: number
-    decrement?: number
-    multiply?: number
-    divide?: number
   }
 
   export type NullableStringFieldUpdateOperationsInput = {
@@ -9642,6 +9757,17 @@ export namespace Prisma {
     not?: NestedStringFilter<$PrismaModel> | string
   }
 
+  export type NestedIntFilter<$PrismaModel = never> = {
+    equals?: number | IntFieldRefInput<$PrismaModel>
+    in?: number[] | ListIntFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
+    lt?: number | IntFieldRefInput<$PrismaModel>
+    lte?: number | IntFieldRefInput<$PrismaModel>
+    gt?: number | IntFieldRefInput<$PrismaModel>
+    gte?: number | IntFieldRefInput<$PrismaModel>
+    not?: NestedIntFilter<$PrismaModel> | number
+  }
+
   export type NestedDateTimeFilter<$PrismaModel = never> = {
     equals?: Date | string | DateTimeFieldRefInput<$PrismaModel>
     in?: Date[] | string[] | ListDateTimeFieldRefInput<$PrismaModel>
@@ -9670,7 +9796,7 @@ export namespace Prisma {
     _max?: NestedStringFilter<$PrismaModel>
   }
 
-  export type NestedIntFilter<$PrismaModel = never> = {
+  export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
     equals?: number | IntFieldRefInput<$PrismaModel>
     in?: number[] | ListIntFieldRefInput<$PrismaModel>
     notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
@@ -9678,7 +9804,23 @@ export namespace Prisma {
     lte?: number | IntFieldRefInput<$PrismaModel>
     gt?: number | IntFieldRefInput<$PrismaModel>
     gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntFilter<$PrismaModel> | number
+    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
+    _count?: NestedIntFilter<$PrismaModel>
+    _avg?: NestedFloatFilter<$PrismaModel>
+    _sum?: NestedIntFilter<$PrismaModel>
+    _min?: NestedIntFilter<$PrismaModel>
+    _max?: NestedIntFilter<$PrismaModel>
+  }
+
+  export type NestedFloatFilter<$PrismaModel = never> = {
+    equals?: number | FloatFieldRefInput<$PrismaModel>
+    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
+    lt?: number | FloatFieldRefInput<$PrismaModel>
+    lte?: number | FloatFieldRefInput<$PrismaModel>
+    gt?: number | FloatFieldRefInput<$PrismaModel>
+    gte?: number | FloatFieldRefInput<$PrismaModel>
+    not?: NestedFloatFilter<$PrismaModel> | number
   }
 
   export type NestedDateTimeWithAggregatesFilter<$PrismaModel = never> = {
@@ -9707,33 +9849,6 @@ export namespace Prisma {
     startsWith?: string | StringFieldRefInput<$PrismaModel>
     endsWith?: string | StringFieldRefInput<$PrismaModel>
     not?: NestedStringNullableFilter<$PrismaModel> | string | null
-  }
-
-  export type NestedIntWithAggregatesFilter<$PrismaModel = never> = {
-    equals?: number | IntFieldRefInput<$PrismaModel>
-    in?: number[] | ListIntFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListIntFieldRefInput<$PrismaModel>
-    lt?: number | IntFieldRefInput<$PrismaModel>
-    lte?: number | IntFieldRefInput<$PrismaModel>
-    gt?: number | IntFieldRefInput<$PrismaModel>
-    gte?: number | IntFieldRefInput<$PrismaModel>
-    not?: NestedIntWithAggregatesFilter<$PrismaModel> | number
-    _count?: NestedIntFilter<$PrismaModel>
-    _avg?: NestedFloatFilter<$PrismaModel>
-    _sum?: NestedIntFilter<$PrismaModel>
-    _min?: NestedIntFilter<$PrismaModel>
-    _max?: NestedIntFilter<$PrismaModel>
-  }
-
-  export type NestedFloatFilter<$PrismaModel = never> = {
-    equals?: number | FloatFieldRefInput<$PrismaModel>
-    in?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    notIn?: number[] | ListFloatFieldRefInput<$PrismaModel>
-    lt?: number | FloatFieldRefInput<$PrismaModel>
-    lte?: number | FloatFieldRefInput<$PrismaModel>
-    gt?: number | FloatFieldRefInput<$PrismaModel>
-    gte?: number | FloatFieldRefInput<$PrismaModel>
-    not?: NestedFloatFilter<$PrismaModel> | number
   }
 
   export type NestedStringNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -9805,7 +9920,8 @@ export namespace Prisma {
   export type BookCreateWithoutTableInput = {
     id?: string
     workId: string
-    position: number
+    col: number
+    row: number
     title: string
     author: string
     coverUrl?: string | null
@@ -9815,7 +9931,8 @@ export namespace Prisma {
   export type BookUncheckedCreateWithoutTableInput = {
     id?: string
     workId: string
-    position: number
+    col: number
+    row: number
     title: string
     author: string
     coverUrl?: string | null
@@ -9855,7 +9972,8 @@ export namespace Prisma {
     id?: StringFilter<"Book"> | string
     tableId?: StringFilter<"Book"> | string
     workId?: StringFilter<"Book"> | string
-    position?: IntFilter<"Book"> | number
+    col?: IntFilter<"Book"> | number
+    row?: IntFilter<"Book"> | number
     title?: StringFilter<"Book"> | string
     author?: StringFilter<"Book"> | string
     coverUrl?: StringNullableFilter<"Book"> | string | null
@@ -9865,6 +9983,7 @@ export namespace Prisma {
   export type TableCreateWithoutBooksInput = {
     id?: string
     name: string
+    size?: number
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -9872,6 +9991,7 @@ export namespace Prisma {
   export type TableUncheckedCreateWithoutBooksInput = {
     id?: string
     name: string
+    size?: number
     createdAt?: Date | string
     updatedAt?: Date | string
   }
@@ -9895,6 +10015,7 @@ export namespace Prisma {
   export type TableUpdateWithoutBooksInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    size?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -9902,6 +10023,7 @@ export namespace Prisma {
   export type TableUncheckedUpdateWithoutBooksInput = {
     id?: StringFieldUpdateOperationsInput | string
     name?: StringFieldUpdateOperationsInput | string
+    size?: IntFieldUpdateOperationsInput | number
     createdAt?: DateTimeFieldUpdateOperationsInput | Date | string
     updatedAt?: DateTimeFieldUpdateOperationsInput | Date | string
   }
@@ -10164,7 +10286,8 @@ export namespace Prisma {
   export type BookCreateManyTableInput = {
     id?: string
     workId: string
-    position: number
+    col: number
+    row: number
     title: string
     author: string
     coverUrl?: string | null
@@ -10174,7 +10297,8 @@ export namespace Prisma {
   export type BookUpdateWithoutTableInput = {
     id?: StringFieldUpdateOperationsInput | string
     workId?: StringFieldUpdateOperationsInput | string
-    position?: IntFieldUpdateOperationsInput | number
+    col?: IntFieldUpdateOperationsInput | number
+    row?: IntFieldUpdateOperationsInput | number
     title?: StringFieldUpdateOperationsInput | string
     author?: StringFieldUpdateOperationsInput | string
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
@@ -10184,7 +10308,8 @@ export namespace Prisma {
   export type BookUncheckedUpdateWithoutTableInput = {
     id?: StringFieldUpdateOperationsInput | string
     workId?: StringFieldUpdateOperationsInput | string
-    position?: IntFieldUpdateOperationsInput | number
+    col?: IntFieldUpdateOperationsInput | number
+    row?: IntFieldUpdateOperationsInput | number
     title?: StringFieldUpdateOperationsInput | string
     author?: StringFieldUpdateOperationsInput | string
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null
@@ -10194,7 +10319,8 @@ export namespace Prisma {
   export type BookUncheckedUpdateManyWithoutTableInput = {
     id?: StringFieldUpdateOperationsInput | string
     workId?: StringFieldUpdateOperationsInput | string
-    position?: IntFieldUpdateOperationsInput | number
+    col?: IntFieldUpdateOperationsInput | number
+    row?: IntFieldUpdateOperationsInput | number
     title?: StringFieldUpdateOperationsInput | string
     author?: StringFieldUpdateOperationsInput | string
     coverUrl?: NullableStringFieldUpdateOperationsInput | string | null

@@ -1,0 +1,2 @@
+-- AlterTable
+ALTER TABLE "table" ADD COLUMN     "size" INTEGER NOT NULL DEFAULT 12;

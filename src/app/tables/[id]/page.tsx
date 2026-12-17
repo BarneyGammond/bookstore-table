@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
-import { BookTable } from "~/app/_components/book-table";
+import { BookGrid } from "~/app/_components/book-grid";
+import { SizeSelect } from "~/app/tables/[id]/size-select";
 import { api, HydrateClient } from "~/trpc/server";
 import { formatDate } from "~/utils/dates";
 
@@ -26,10 +27,13 @@ export default async function TablePage({
       <main className="mx-auto flex max-w-2xl flex-col gap-8 px-4 py-16">
         <div className="flex flex-col gap-2">
           <Link href="/">← All tables</Link>
-          <h1 className="text-3xl font-bold">{table.name}</h1>
+          <div className="flex items-baseline gap-3">
+            <h1 className="text-3xl font-bold">{table.name}</h1>
+            <SizeSelect tableId={id} />
+          </div>
           <p className="text-sm">Created {formatDate(table.createdAt)}</p>
         </div>
-        <BookTable tableId={id} />
+        <BookGrid tableId={id} />
       </main>
     </HydrateClient>
   );

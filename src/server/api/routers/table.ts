@@ -2,6 +2,7 @@ import { TRPCError } from "@trpc/server";
 import { z } from "zod";
 
 import { createTRPCRouter, publicProcedure } from "~/server/api/trpc";
+import { MAX_SIZE, MIN_SIZE } from "./grid";
 
 export const tableRouter = createTRPCRouter({
   list: publicProcedure.query(({ ctx }) => {
@@ -16,7 +17,11 @@ export const tableRouter = createTRPCRouter({
     .query(async ({ ctx, input }) => {
       const table = await ctx.db.table.findUnique({
         where: { id: input.id },
-        include: { books: { orderBy: { position: "asc" } } },
+        // Reading order for API cosmetics only; the board places tiles by
+      // explicit col/row.
+      include: {
+        books: { orderBy: [{ row: "asc" }, { col: "asc" }] },
+      },
       });
       if (!table) {
         throw new TRPCError({ code: "NOT_FOUND", message: "Table not found" });
@@ -54,5 +59,41 @@ export const tableRouter = createTRPCRouter({
       }
       // Books cascade via the schema's onDelete: Cascade.
       return ctx.db.table.delete({ where: { id: input.id } });
+    }),
+
+  // Shrink is blocked when any book sits outside the new bounds: the board is
+  // a square, so a book at col >= size or row >= size would strand outside it.
+  setSize: publicProcedure
+    .input(
+      z.object({
+        id: z.string(),
+        size: z.number().int().min(MIN_SIZE).max(MAX_SIZE),
+      }),
+    )
+    .mutation(async ({ ctx, input }) => {
+      const existing = await ctx.db.table.findUnique({
+        where: { id: input.id },
+        select: { id: true },
+      });
+      if (!existing) {
+        throw new TRPCError({ code: "NOT_FOUND", message: "Table not found" });
+      }
+
+      const books = await ctx.db.book.findMany({
+        where: { tableId: input.id },
+        select: { col: true, row: true },
+      });
+      if (books.some((book) => book.col >= input.size || book.row >= input.size)) {
+        throw new TRPCError({
+          code: "BAD_REQUEST",
+          message:
+            "Books are outside the new bounds — move them inside before shrinking.",
+        });
+      }
+
+      return ctx.db.table.update({
+        where: { id: input.id },
+        data: { size: input.size },
+      });
     }),
 });

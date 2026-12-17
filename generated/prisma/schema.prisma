@@ -18,6 +18,7 @@ datasource db {
 model Table {
   id        String   @id @default(cuid())
   name      String
+  size      Int      @default(12)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   books     Book[]
@@ -26,11 +27,12 @@ model Table {
 }
 
 model Book {
-  id       String @id @default(cuid())
-  tableId  String
-  table    Table  @relation(fields: [tableId], references: [id], onDelete: Cascade)
-  workId   String
-  position Int
+  id      String @id @default(cuid())
+  tableId String
+  table   Table  @relation(fields: [tableId], references: [id], onDelete: Cascade)
+  workId  String
+  col     Int
+  row     Int
 
   // Snapshot of Open Library details captured at add time.
   title    String
@@ -40,7 +42,8 @@ model Book {
   createdAt DateTime @default(now())
 
   @@unique([tableId, workId])
-  @@index([tableId, position])
+  @@unique([tableId, col, row])
+  @@index([tableId, row, col])
   @@map("book")
 }
 
