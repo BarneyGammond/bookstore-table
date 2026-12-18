@@ -19,7 +19,7 @@ model Table {
   id        String   @id @default(cuid())
   name      String
   cols      Int      @default(6)
-  rows      Int      @default(6)
+  rows      Int      @default(3)
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   books     Book[]
